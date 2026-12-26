@@ -37,9 +37,9 @@
     "atlas": "sprites/atlas.json",
     "masterSheet": "sprites/master_sheet.png",
     "preview": "sprites/preview_4x.png",
-    "frameWidth": 32,
-    "frameHeight": 32,
-    "displayScale": 3,
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "displayScale": 2,
     "fps": {
       "idle": 2,
       "walk": 7,

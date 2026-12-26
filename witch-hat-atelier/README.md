@@ -6,9 +6,9 @@ An animated pixel-art **Antigravity Desktop Theme** inspired by Kamome Shirahama
 
 ![Witch Hat Atelier Pixel Sprite Showcase](sprites/preview_4x.png)
 
-## Character Roster (9-Frame 32×32 Spritesheets)
+## Character Roster (9-Frame 64×64 Spritesheets)
 
-Each character includes `idle` (2 frames), `walk` (4 frames), `magic` (2 frames), and `sleep` (1 frame), rendered with warm storybook ink outlines (`#1F1926`) and character-accurate silhouettes and palettes:
+Each character includes `idle` (2 frames), `walk` (4 frames), `magic` (2 frames), and `sleep` (1 frame), rendered with warm storybook ink outlines (`#201826`), expressive anime chibi faces, and layered *Witch Hat Atelier* outfits:
 
 | Character | Motif | Magic Specialty | Key Design Details |
 | :--- | :--- | :--- | :--- |

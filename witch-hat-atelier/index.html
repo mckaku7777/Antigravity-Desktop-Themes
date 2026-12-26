@@ -123,7 +123,7 @@
     <div class="controls">
       <button id="btn-cast" class="primary">✦ Cast All</button>
       <button id="btn-nap">☾ Nap Time</button>
-      <button id="btn-scale">Scale: 3×</button>
+      <button id="btn-scale">Scale: 2×</button>
       <button id="btn-theme">☀ Parchment</button>
     </div>
   </header>
@@ -146,8 +146,8 @@
       { id: "brushbuddy", name: "Brushbuddy", season: "Ink · Fudemushi", color: "#608AD9", row: 6, speed: 74, quote: "Squeak! ~" },
     ];
 
-    const FRAME_W = 32, FRAME_H = 32;
-    let displayScale = 3;
+    const FRAME_W = 64, FRAME_H = 64;
+    let displayScale = 2;
     let isDay = false;
     let allSleeping = false;
 
@@ -310,7 +310,7 @@
     };
     const scaleBtn = document.getElementById("btn-scale");
     scaleBtn.onclick = () => {
-      displayScale = displayScale === 2 ? 3 : displayScale === 3 ? 4 : 2;
+      displayScale = displayScale === 1 ? 2 : displayScale === 2 ? 3 : 1;
       scaleBtn.textContent = `Scale: ${displayScale}×`;
     };
     const themeBtn = document.getElementById("btn-theme");
