@@ -137,16 +137,20 @@
 
   <script>
     const CHARACTERS = [
-      { id: "coco", name: "Coco", season: "Summer · Wind", color: "#C8D856", row: 0, speed: 58, quote: "Magic exists to bring wonder!" },
-      { id: "agott", name: "Agott", season: "Autumn · Bestial", color: "#8B5CF6", row: 1, speed: 52, quote: "Draw the circle with precision." },
-      { id: "tetia", name: "Tetia", season: "Spring · Sand", color: "#F472B6", row: 2, speed: 64, quote: "Let's make everyone smile today!" },
-      { id: "richeh", name: "Richeh", season: "Winter · Crystal", color: "#60A5FA", row: 3, speed: 46, quote: "...I'll do it my own way." },
-      { id: "qifrey", name: "Qifrey", season: "Moon · Water", color: "#CBD5E1", row: 4, speed: 42, quote: "Never stop questioning your art." },
-      { id: "olruggio", name: "Olruggio", season: "Sun · Fire", color: "#F97316", row: 5, speed: 40, quote: "Finish your work, then sleep." },
-      { id: "brushbuddy", name: "Brushbuddy", season: "Ink · Fudemushi", color: "#608AD9", row: 6, speed: 74, quote: "Squeak! ~" },
+      { id: "coco", name: "Coco", season: "Summer · Wind", color: "#6EA8C4", row: 0, speed: 58, quote: "Magic exists to bring wonder!" },
+      { id: "qifrey", name: "Qifrey", season: "Moon · Water", color: "#CBD5E1", row: 1, speed: 42, quote: "Never stop questioning your art." },
+      { id: "brushbuddy", name: "Brushbuddy", season: "Mascot · Fudemushi", color: "#E6DEC8", row: 2, speed: 72, quote: "Squeak! ~" },
+      { id: "agott", name: "Agott", season: "Autumn · Bestial", color: "#8B5CF6", row: 3, speed: 52, quote: "Draw the circle with precision." },
+      { id: "tetia", name: "Tetia", season: "Spring · Sand", color: "#E49A8E", row: 4, speed: 64, quote: "Let's make everyone smile today!" },
+      { id: "richeh", name: "Richeh", season: "Winter · Crystal", color: "#9CC0D8", row: 5, speed: 46, quote: "...I'll do it my own way." },
+      { id: "olruggio", name: "Olruggio", season: "Sun · Fire", color: "#3C78C4", row: 6, speed: 40, quote: "Finish your work, then sleep." },
+      { id: "tartah", name: "Tartah", season: "Shop · Apprentice", color: "#8EA648", row: 7, speed: 54, quote: "Let's find the right ink for it!" },
+      { id: "euini", name: "Euini", season: "Apprentice · Quiet", color: "#3A7E56", row: 8, speed: 44, quote: "...I'll try my best." },
+      { id: "nolnoa", name: "Nolnoa", season: "Master · Craftsman", color: "#A48E4C", row: 9, speed: 36, quote: "Take care of your tools." },
+      { id: "alaira", name: "Alaira", season: "Witch · Sunlit Cape", color: "#E6B238", row: 10, speed: 50, quote: "Leave it to me!" },
     ];
 
-    const FRAME_W = 64, FRAME_H = 64;
+    const FRAME_W = 64, FRAME_H = 80;
     let displayScale = 2;
     let isDay = false;
     let allSleeping = false;
@@ -460,14 +464,14 @@
           const margin = 40;
           if (a.x < margin) { a.x = margin; a.facing = 1; }
           if (a.x > width - margin) { a.x = width - margin; a.facing = -1; }
-          if (a.id === "brushbuddy" && Math.random() < dt * 5) {
+          if (a.id === "brushbuddy" && Math.random() < dt * 4) {
             particles.push({
               x: a.x - a.facing * 12,
               y: fy - 4,
               vx: (Math.random() - 0.5) * 10,
               vy: -12 - Math.random() * 14,
-              color: "#608AD9",
-              life: 0.5, maxLife: 0.5, size: 3,
+              color: "#E8DEC8",
+              life: 0.45, maxLife: 0.45, size: 3,
             });
           }
         }

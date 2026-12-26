@@ -1,8 +1,8 @@
 {
   "id": "witch-hat-atelier",
   "name": "Witch Hat Atelier",
-  "version": "1.0.0",
-  "description": "Animated pixel-art desktop theme featuring Qifrey's Atelier — Coco, Agott, Tetia, Richeh, Qifrey, Olruggio, and Brushbuddy — roaming across a cozy parchment & midnight-ink desktop.",
+  "version": "2.0.0",
+  "description": "Reference-accurate animated pixel-art desktop theme featuring all 11 characters from Kamome Shirahama's Witch Hat Atelier sheets roaming across a cozy parchment & midnight-ink desktop.",
   "author": "mckaku7777",
   "license": "MIT",
   "modes": {
@@ -37,8 +37,9 @@
     "atlas": "sprites/atlas.json",
     "masterSheet": "sprites/master_sheet.png",
     "preview": "sprites/preview_4x.png",
+    "lineup": "sprites/lineup_closeup.png",
     "frameWidth": 64,
-    "frameHeight": 64,
+    "frameHeight": 80,
     "displayScale": 2,
     "fps": {
       "idle": 2,
@@ -46,76 +47,17 @@
       "magic": 5
     },
     "characters": [
-      {
-        "id": "coco",
-        "name": "Coco",
-        "season": "Summer",
-        "specialty": "Wind Magic",
-        "accent": "#C8D856",
-        "sheet": "sprites/coco.png",
-        "speed": 58,
-        "quote": "Magic exists to bring wonder!"
-      },
-      {
-        "id": "agott",
-        "name": "Agott Arklaum",
-        "season": "Autumn",
-        "specialty": "Bestial Magic",
-        "accent": "#8B5CF6",
-        "sheet": "sprites/agott.png",
-        "speed": 52,
-        "quote": "Draw the circle with precision."
-      },
-      {
-        "id": "tetia",
-        "name": "Tetia",
-        "season": "Spring",
-        "specialty": "Sand Magic",
-        "accent": "#F472B6",
-        "sheet": "sprites/tetia.png",
-        "speed": 64,
-        "quote": "Let's make everyone smile today!"
-      },
-      {
-        "id": "richeh",
-        "name": "Richeh",
-        "season": "Winter",
-        "specialty": "Crystal Magic",
-        "accent": "#60A5FA",
-        "sheet": "sprites/richeh.png",
-        "speed": 46,
-        "quote": "...I'll do it my own way."
-      },
-      {
-        "id": "qifrey",
-        "name": "Qifrey",
-        "season": "Moon",
-        "specialty": "Water Magic",
-        "accent": "#CBD5E1",
-        "sheet": "sprites/qifrey.png",
-        "speed": 42,
-        "quote": "Never stop questioning your art."
-      },
-      {
-        "id": "olruggio",
-        "name": "Olruggio",
-        "season": "Sun",
-        "specialty": "Fire Magic",
-        "accent": "#F97316",
-        "sheet": "sprites/olruggio.png",
-        "speed": 40,
-        "quote": "Finish your work, then get some sleep."
-      },
-      {
-        "id": "brushbuddy",
-        "name": "Brushbuddy",
-        "season": "Ink",
-        "specialty": "Fudemushi Mascot",
-        "accent": "#608AD9",
-        "sheet": "sprites/brushbuddy.png",
-        "speed": 72,
-        "quote": "Squeak! (Follows the magic ink)"
-      }
+      { "id": "coco", "name": "Coco", "season": "Summer · Wind", "accent": "#6EA8C4", "sheet": "sprites/coco.png", "speed": 58, "quote": "Magic exists to bring wonder!" },
+      { "id": "qifrey", "name": "Qifrey", "season": "Moon · Water", "accent": "#CBD5E1", "sheet": "sprites/qifrey.png", "speed": 42, "quote": "Never stop questioning your art." },
+      { "id": "brushbuddy", "name": "Brushbuddy", "season": "Mascot · Fudemushi", "accent": "#E6DEC8", "sheet": "sprites/brushbuddy.png", "speed": 72, "quote": "Squeak! ~" },
+      { "id": "agott", "name": "Agott", "season": "Autumn · Bestial", "accent": "#8B5CF6", "sheet": "sprites/agott.png", "speed": 52, "quote": "Draw the circle with precision." },
+      { "id": "tetia", "name": "Tetia", "season": "Spring · Sand", "accent": "#E49A8E", "sheet": "sprites/tetia.png", "speed": 64, "quote": "Let's make everyone smile today!" },
+      { "id": "richeh", "name": "Richeh", "season": "Winter · Crystal", "accent": "#9CC0D8", "sheet": "sprites/richeh.png", "speed": 46, "quote": "...I'll do it my own way." },
+      { "id": "olruggio", "name": "Olruggio", "season": "Sun · Fire", "accent": "#3C78C4", "sheet": "sprites/olruggio.png", "speed": 40, "quote": "Finish your work, then sleep." },
+      { "id": "tartah", "name": "Tartah", "season": "Shop · Apprentice", "accent": "#8EA648", "sheet": "sprites/tartah.png", "speed": 54, "quote": "Let's find the right ink for it!" },
+      { "id": "euini", "name": "Euini", "season": "Apprentice · Quiet", "accent": "#3A7E56", "sheet": "sprites/euini.png", "speed": 44, "quote": "...I'll try my best." },
+      { "id": "nolnoa", "name": "Nolnoa", "season": "Master · Craftsman", "accent": "#A48E4C", "sheet": "sprites/nolnoa.png", "speed": 36, "quote": "Take care of your tools." },
+      { "id": "alaira", "name": "Alaira", "season": "Witch · Sunlit Cape", "accent": "#E6B238", "sheet": "sprites/alaira.png", "speed": 50, "quote": "Leave it to me!" }
     ]
   },
   "behaviors": {

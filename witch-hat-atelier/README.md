@@ -1,43 +1,29 @@
-# Witch Hat Atelier — Pixel Desktop Theme
+# Witch Hat Atelier v2.0 — Pixel Desktop Theme
 
-An animated pixel-art **Antigravity Desktop Theme** inspired by Kamome Shirahama's *Witch Hat Atelier* (*Tongari Boushi no Atelier*). Seven characters from Qifrey's Atelier wander across your screen, cast glowing magic circles, nap when tired, react when clicked, and can be dragged anywhere on the desktop.
+An animated pixel-art **Antigravity Desktop Theme** modeled directly from Kamome Shirahama's official *Witch Hat Atelier* character design sheets. All **11 characters** (`64×80`, 9 frames each: `idle ×2`, `walk ×4`, `magic ×2`, `sleep`) feature accurate heights, distinct faces, hairstyles, and outfits.
 
-## Preview
+## Character Lineup
 
-![Witch Hat Atelier Pixel Sprite Showcase](sprites/preview_4x.png)
+![Witch Hat Atelier 11-Character Lineup](sprites/lineup_closeup.png)
 
-## Character Roster (9-Frame 64×64 Spritesheets)
+## Roster
 
-Each character includes `idle` (2 frames), `walk` (4 frames), `magic` (2 frames), and `sleep` (1 frame), rendered with warm storybook ink outlines (`#201826`), expressive anime chibi faces, and layered *Witch Hat Atelier* outfits:
+1. **Coco** — blue cone hat w/ white triangle panel & gold tassel, yellow-green bob, blue split cloak, yellow shoes
+2. **Qifrey** — tall slender frame, white cone hat w/ curved black ribbon, spiky silver-white hair, gold monocle, white cape w/ gold shoulder flaps
+3. **Brushbuddy** — tiny all cream-white curled fluffy caterpillar with dot eyes
+4. **Agott** — short curly black cloud hair, serious face, cream pleated dress, black tights
+5. **Tetia** — curly dusty peach-pink high pigtails, beaming smile, clasped hands, tan boots
+6. **Richeh** — shortest girl, long silky pale ice-blue hair, quiet face, grey cuffed boots
+7. **Olruggio** — tall frame, black gold-trimmed hat, beard/stubble, royal-blue lined black cape, double-spiral belt buckle
+8. **Tartah** — olive-green hat, messy copper-orange hair, green jagged cloak over cream tunic
+9. **Euini** — deep green gold-halo hat, jet-black bangs hiding eyes, emerald-lined dark cape, red waist sash
+10. **Nolnoa** — older master, round glasses, white beard, brown shoulder mantle, olive cloak, grey apron
+11. **Alaira** — tall brown-skinned woman witch, winged auburn hair, grey feather hat, golden-yellow lined cloak, cerulean-blue boots
 
-| Character | Motif | Magic Specialty | Key Design Details |
-| :--- | :--- | :--- | :--- |
-| **Coco** | Summer | Wind Magic | Blondish-green bob, cream & teal apprentice capelet, pointed cap with lime-gold band |
-| **Agott Arklaum** | Autumn | Bestial Magic | Dark violet-black hair, violet eyes, apprentice uniform with deep purple ribbon |
-| **Tetia** | Spring | Sand Magic | Fluffy curly pink pigtails, rose-pink trim & bow, energetic stride |
-| **Richeh** | Winter | Crystal Magic | Long flowing ice-blue hair, sky-blue accents & ribbon |
-| **Qifrey** | Moon | Water Magic | Tall A-line white robes, asymmetric glasses (dark right lens, clear blue left), black hat ribbon |
-| **Olruggio** | Sun | Fire Magic | Dark heavy velvet cloak with blue & gold trim, stubble, swapped light pompom tassel |
-| **Brushbuddy** | Ink | Fudemushi Mascot | Fluffy white elongated creature with brush-tip tail dipped in magic blue ink |
+## Preview & Usage
 
-## Files
-
-- `theme.json` — Theme manifest (`Midnight Ink` & `Atelier Parchment` color tokens + sprite/behavior config)
-- `styles/theme.css` — CSS custom properties for reuse across Antigravity desktop UI
-- `sprites/` — Individual 288×32 spritesheets, single-frame idle PNGs, `master_sheet.png`, `preview_4x.png`, and `atlas.json`
-- `scripts/generate_sprites.py` — Reproducible Pillow script used to generate all pixel sprites
-- `index.html` — Live animated desktop companion stage (open in any browser to see all 7 characters moving around, casting spells, sleeping, and interacting!)
-
-## Regenerating Sprites
-
-```bash
-python3 witch-hat-atelier/scripts/generate_sprites.py
-```
-
-## Interactive Controls
-
-- **Click** any character to make them cast a spell and show a dialogue line.
-- **Drag & drop** characters anywhere on the desktop floor.
-- **Cast All** triggers a synchronized Atelier magic circle flourish.
-- **Nap Time** puts the whole Atelier to sleep with floating `Z` animations.
-- **Day / Night** toggles between **Atelier Parchment** (warm sunlit parchment) and **Midnight Ink** (cozy starry atelier night).
+- Open **`standalone.html`** in any browser for an instant zero-setup live preview (click to cast magic, drag to move, **Cast All**, **Nap Time**, **Scale `1×`/`2×`/`3×`**, and **Midnight Ink / Atelier Parchment** toggle).
+- Regenerate all spritesheets with:
+  ```bash
+  python3 witch-hat-atelier/scripts/generate_sprites.py
+  ```

@@ -1,6 +1,6 @@
 {
   "frameWidth": 64,
-  "frameHeight": 64,
+  "frameHeight": 80,
   "frames": [
     "idle_0",
     "idle_1",
@@ -16,79 +16,123 @@
     {
       "id": "coco",
       "name": "Coco",
-      "role": "Apprentice \u00b7 Wind Magic",
-      "season": "Summer",
-      "color": "#C8D856",
+      "season": "Summer \u00b7 Wind",
+      "color": "#6EA8C4",
+      "speed": 58,
       "quote": "Magic exists to bring wonder!",
       "sheet": "sprites/coco.png",
       "idle": "sprites/coco_idle.png",
       "row": 0
     },
     {
-      "id": "agott",
-      "name": "Agott Arklaum",
-      "role": "Apprentice \u00b7 Bestial Magic",
-      "season": "Autumn",
-      "color": "#8B5CF6",
-      "quote": "Draw the circle with precision.",
-      "sheet": "sprites/agott.png",
-      "idle": "sprites/agott_idle.png",
-      "row": 1
-    },
-    {
-      "id": "tetia",
-      "name": "Tetia",
-      "role": "Apprentice \u00b7 Sand Magic",
-      "season": "Spring",
-      "color": "#F472B6",
-      "quote": "Let's make everyone smile today!",
-      "sheet": "sprites/tetia.png",
-      "idle": "sprites/tetia_idle.png",
-      "row": 2
-    },
-    {
-      "id": "richeh",
-      "name": "Richeh",
-      "role": "Apprentice \u00b7 Crystal Magic",
-      "season": "Winter",
-      "color": "#60A5FA",
-      "quote": "...I'll do it my own way.",
-      "sheet": "sprites/richeh.png",
-      "idle": "sprites/richeh_idle.png",
-      "row": 3
-    },
-    {
       "id": "qifrey",
       "name": "Qifrey",
-      "role": "Master \u00b7 Water Magic",
-      "season": "Moon",
+      "season": "Moon \u00b7 Water",
       "color": "#CBD5E1",
+      "speed": 42,
       "quote": "Never stop questioning your art.",
       "sheet": "sprites/qifrey.png",
       "idle": "sprites/qifrey_idle.png",
-      "row": 4
-    },
-    {
-      "id": "olruggio",
-      "name": "Olruggio",
-      "role": "Watchful Eye \u00b7 Fire Magic",
-      "season": "Sun",
-      "color": "#F97316",
-      "quote": "Finish your work, then get some sleep.",
-      "sheet": "sprites/olruggio.png",
-      "idle": "sprites/olruggio_idle.png",
-      "row": 5
+      "row": 1
     },
     {
       "id": "brushbuddy",
       "name": "Brushbuddy",
-      "role": "Atelier Mascot \u00b7 Fudemushi",
-      "season": "Ink",
-      "color": "#608AD9",
-      "quote": "Squeak! (Follows the magic ink)",
+      "season": "Mascot \u00b7 Fudemushi",
+      "color": "#E6DEC8",
+      "speed": 72,
+      "quote": "Squeak! ~",
       "sheet": "sprites/brushbuddy.png",
       "idle": "sprites/brushbuddy_idle.png",
+      "row": 2
+    },
+    {
+      "id": "agott",
+      "name": "Agott",
+      "season": "Autumn \u00b7 Bestial",
+      "color": "#8B5CF6",
+      "speed": 52,
+      "quote": "Draw the circle with precision.",
+      "sheet": "sprites/agott.png",
+      "idle": "sprites/agott_idle.png",
+      "row": 3
+    },
+    {
+      "id": "tetia",
+      "name": "Tetia",
+      "season": "Spring \u00b7 Sand",
+      "color": "#E49A8E",
+      "speed": 64,
+      "quote": "Let's make everyone smile today!",
+      "sheet": "sprites/tetia.png",
+      "idle": "sprites/tetia_idle.png",
+      "row": 4
+    },
+    {
+      "id": "richeh",
+      "name": "Richeh",
+      "season": "Winter \u00b7 Crystal",
+      "color": "#9CC0D8",
+      "speed": 46,
+      "quote": "...I'll do it my own way.",
+      "sheet": "sprites/richeh.png",
+      "idle": "sprites/richeh_idle.png",
+      "row": 5
+    },
+    {
+      "id": "olruggio",
+      "name": "Olruggio",
+      "season": "Sun \u00b7 Fire",
+      "color": "#3C78C4",
+      "speed": 40,
+      "quote": "Finish your work, then sleep.",
+      "sheet": "sprites/olruggio.png",
+      "idle": "sprites/olruggio_idle.png",
       "row": 6
+    },
+    {
+      "id": "tartah",
+      "name": "Tartah",
+      "season": "Shop \u00b7 Apprentice",
+      "color": "#8EA648",
+      "speed": 54,
+      "quote": "Let's find the right ink for it!",
+      "sheet": "sprites/tartah.png",
+      "idle": "sprites/tartah_idle.png",
+      "row": 7
+    },
+    {
+      "id": "euini",
+      "name": "Euini",
+      "season": "Apprentice \u00b7 Quiet",
+      "color": "#3A7E56",
+      "speed": 44,
+      "quote": "...I'll try my best.",
+      "sheet": "sprites/euini.png",
+      "idle": "sprites/euini_idle.png",
+      "row": 8
+    },
+    {
+      "id": "nolnoa",
+      "name": "Nolnoa",
+      "season": "Master \u00b7 Craftsman",
+      "color": "#A48E4C",
+      "speed": 36,
+      "quote": "Take care of your tools.",
+      "sheet": "sprites/nolnoa.png",
+      "idle": "sprites/nolnoa_idle.png",
+      "row": 9
+    },
+    {
+      "id": "alaira",
+      "name": "Alaira",
+      "season": "Witch \u00b7 Sunlit Cape",
+      "color": "#E6B238",
+      "speed": 50,
+      "quote": "Leave it to me!",
+      "sheet": "sprites/alaira.png",
+      "idle": "sprites/alaira_idle.png",
+      "row": 10
     }
   ]
 }

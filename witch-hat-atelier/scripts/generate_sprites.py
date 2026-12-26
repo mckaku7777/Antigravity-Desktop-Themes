@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
 """
-Witch Hat Atelier — High-Detail 64x64 Pixel Art Sprite Sheet Generator
-Features expressive anime chibi faces, layered hair, detailed hats, folds,
-buttons, clasps, ribbons, and accurate Witch Hat Atelier character outfits.
+Witch Hat Atelier — Reference-Accurate 64x80 Pixel Art Sprite Generator
+Faithfully models all 11 characters from Kamome Shirahama's official sheets:
+  1. Coco        (blue cone hat, white panel, yellow-green bob, blue split cloak, yellow shoes)
+  2. Qifrey      (tall slender man, spiky silver-white hair, gold monocle, white robe & gold flaps)
+  3. Brushbuddy  (tiny ALL cream-white curled fluffy caterpillar, dot eyes, NO blue tail tip)
+  4. Agott       (short curly black cloud hair, serious face, cream pleated dress, black tights)
+  5. Tetia       (curly dusty peach-pink high pigtails, beaming smile, hands clasped, tan boots)
+  6. Richeh      (long straight pale ice-blue hair, quiet face, cream dress, grey cuffed boots)
+  7. Olruggio    (tall man, black gold-trimmed hat, stubble/beard, black/royal-blue cape, spiral belt)
+  8. Tartah      (olive-green hat, messy copper-orange hair, green jagged cloak, cream tunic)
+  9. Euini       (deep green gold-halo hat, black bangs hiding eyes, dark emerald-lined cape, red sash)
+ 10. Nolnoa      (older master, round glasses, white beard, brown mantle, olive cloak, grey apron)
+ 11. Alaira      (tall brown-skinned woman, winged auburn hair, grey feather hat, gold cape, blue boots)
 
-Characters: Coco, Agott, Tetia, Richeh, Qifrey, Olruggio, Brushbuddy
-Frames per sheet (horizontal strip, 576x64 RGBA):
+Frames per sheet (horizontal strip, 576x80 RGBA):
   0: idle_0   1: idle_1
   2: walk_0   3: walk_1   4: walk_2   5: walk_3
   6: magic_0  7: magic_1
@@ -19,7 +28,7 @@ from PIL import Image, ImageDraw
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "sprites"
 FRAME_W = 64
-FRAME_H = 64
+FRAME_H = 80
 FRAMES = [
     "idle_0", "idle_1",
     "walk_0", "walk_1", "walk_2", "walk_3",
@@ -27,78 +36,81 @@ FRAMES = [
     "sleep_0",
 ]
 
-# Warm storybook ink outline (dark plum-charcoal)
-INK = (32, 24, 38, 255)
-INK_SOFT = (66, 52, 74, 255)
+INK = (28, 22, 32, 255)
+INK_SOFT = (68, 56, 74, 255)
 CLEAR = (0, 0, 0, 0)
 WHITE = (255, 255, 255, 255)
 
-# Skin palette (3-step cel shading + blush)
-SKIN_H = (255, 238, 224, 255)
-SKIN_B = (250, 218, 194, 255)
-SKIN_S = (224, 178, 152, 255)
-BLUSH = (244, 154, 164, 255)
-MOUTH = (196, 112, 116, 255)
-MOUTH_OPEN = (176, 86, 98, 255)
+# Skin palettes
+SKIN_L = (255, 240, 226, 255)
+SKIN_B = (248, 222, 200, 255)
+SKIN_S = (224, 186, 160, 255)
 
-# Boots
-BOOT_H = (156, 108, 76, 255)
-BOOT_B = (112, 74, 52, 255)
-BOOT_S = (74, 46, 36, 255)
+BROWN_SKIN_L = (182, 136, 98, 255)
+BROWN_SKIN_B = (158, 114, 80, 255)
+BROWN_SKIN_S = (122, 82, 56, 255)
 
-# Atelier apprentice uniform (ivory-cream, teal-green, brass gold)
-UNI_H = (254, 250, 242, 255)
-UNI_B = (238, 230, 212, 255)
-UNI_S = (196, 186, 164, 255)
-UNI_D = (158, 148, 128, 255)
+# Apprentice cream dress palette
+CREAM_L = (248, 242, 228, 255)
+CREAM_B = (232, 224, 206, 255)
+CREAM_S = (196, 186, 168, 255)
+CREAM_D = (154, 144, 128, 255)
 
-TEAL_H = (86, 172, 166, 255)
-TEAL_B = (48, 124, 124, 255)
-TEAL_S = (28, 82, 86, 255)
+# Shared metals
+GOLD_L = (250, 224, 122, 255)
+GOLD_B = (218, 174, 68, 255)
+GOLD_S = (158, 118, 42, 255)
 
-GOLD_H = (254, 230, 140, 255)
-GOLD_B = (222, 174, 72, 255)
-GOLD_S = (164, 118, 42, 255)
+BLUSH = (238, 158, 160, 255)
+MOUTH = (162, 92, 94, 255)
 
 
-def make_canvas():
+def canvas():
     return Image.new("RGBA", (FRAME_W, FRAME_H), CLEAR)
 
 
-def px(img, x, y, color):
+def px(img, x, y, c):
     x, y = int(round(x)), int(round(y))
     if 0 <= x < FRAME_W and 0 <= y < FRAME_H:
-        img.putpixel((x, y), color)
+        img.putpixel((x, y), c)
 
 
-def hline(img, x0, x1, y, color):
+def hline(img, x0, x1, y, c):
     y = int(round(y))
+    if x0 > x1:
+        x0, x1 = x1, x0
     for x in range(int(round(x0)), int(round(x1)) + 1):
-        px(img, x, y, color)
+        px(img, x, y, c)
 
 
-def vline(img, x, y0, y1, color):
+def vline(img, x, y0, y1, c):
     x = int(round(x))
+    if y0 > y1:
+        y0, y1 = y1, y0
     for y in range(int(round(y0)), int(round(y1)) + 1):
-        px(img, x, y, color)
+        px(img, x, y, c)
 
 
-def rect(img, x0, y0, x1, y1, color):
+def rect(img, x0, y0, x1, y1, c):
     for y in range(int(round(y0)), int(round(y1)) + 1):
-        for x in range(int(round(x0)), int(round(x1)) + 1):
-            px(img, x, y, color)
+        hline(img, x0, x1, y, c)
 
 
-def ellipse_fill(img, cx, cy, rx, ry, color):
+def ellipse(img, cx, cy, rx, ry, c):
     for y in range(int(cy - ry - 1), int(cy + ry + 2)):
         for x in range(int(cx - rx - 1), int(cx + rx + 2)):
-            if rx > 0 and ry > 0:
-                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
-                    px(img, x, y, color)
+            if rx > 0 and ry > 0 and ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0:
+                px(img, x, y, c)
 
 
-def add_outline(img, color=INK):
-    """Crisp 4-neighbor outline around all opaque pixels."""
+def line(img, x0, y0, x1, y1, c):
+    steps = max(abs(int(x1 - x0)), abs(int(y1 - y0)), 1)
+    for i in range(steps + 1):
+        t = i / steps
+        px(img, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, c)
+
+
+def outline(img, color=INK):
     w, h = img.size
     src = img.load()
     out = img.copy()
@@ -114,7 +126,7 @@ def add_outline(img, color=INK):
     return out
 
 
-def draw_sparkle(img, cx, cy, col_m, col_h, size=3):
+def sparkle(img, cx, cy, col_m, col_h, size=3):
     px(img, cx, cy, WHITE)
     for d in range(1, size + 1):
         c = col_h if d == 1 else col_m
@@ -122,153 +134,22 @@ def draw_sparkle(img, cx, cy, col_m, col_h, size=3):
         px(img, cx + d, cy, c)
         px(img, cx, cy - d, c)
         px(img, cx, cy + d, c)
-    if size >= 3:
-        px(img, cx - 1, cy - 1, col_h)
-        px(img, cx + 1, cy - 1, col_h)
-        px(img, cx - 1, cy + 1, col_h)
-        px(img, cx + 1, cy + 1, col_h)
 
 
-def draw_zzz(img, x, y, color=(224, 232, 255, 255)):
-    # Big Z (5x5)
-    hline(img, x, x + 4, y, color)
-    px(img, x + 3, y + 1, color)
-    px(img, x + 2, y + 2, color)
-    px(img, x + 1, y + 3, color)
-    hline(img, x, x + 4, y + 4, color)
-    # Small z (3x3)
-    hline(img, x - 4, x - 2, y + 6, color)
-    px(img, x - 3, y + 7, color)
-    hline(img, x - 4, x - 2, y + 8, color)
+def draw_zzz(img, x, y, c=(224, 232, 255, 255)):
+    hline(img, x, x + 4, y, c)
+    px(img, x + 3, y + 1, c)
+    px(img, x + 2, y + 2, c)
+    px(img, x + 1, y + 3, c)
+    hline(img, x, x + 4, y + 4, c)
+    hline(img, x - 4, x - 2, y + 6, c)
+    px(img, x - 3, y + 7, c)
+    hline(img, x - 4, x - 2, y + 8, c)
 
 
-def draw_anime_eye(img, x0, y0, iris_d, iris_b, iris_h, sleep=False, happy=False, fierce=False):
-    """Crisp 5x5 anime eye with eyelashes, iris gradient, pupil & catchlight."""
-    if sleep:
-        hline(img, x0, x0 + 4, y0 + 3, INK)
-        px(img, x0 + 1, y0 + 4, INK_SOFT)
-        px(img, x0 + 3, y0 + 4, INK_SOFT)
-        return
-    if happy:
-        hline(img, x0 + 1, x0 + 3, y0 + 2, INK)
-        px(img, x0, y0 + 3, INK)
-        px(img, x0 + 4, y0 + 3, INK)
-        return
-    # Upper lash line
-    hline(img, x0, x0 + 4, y0, INK)
-    if fierce:
-        px(img, x0, y0 + 1, INK)
-    # Sclera background
-    rect(img, x0, y0 + 1, x0 + 4, y0 + 4, WHITE)
-    # Iris (centered 3x4)
-    rect(img, x0 + 1, y0 + 1, x0 + 3, y0 + 4, iris_b)
-    hline(img, x0 + 1, x0 + 3, y0 + 1, iris_d)
-    hline(img, x0 + 1, x0 + 3, y0 + 4, iris_h)
-    # Pupil
-    rect(img, x0 + 2, y0 + 2, x0 + 2, y0 + 3, INK)
-    # Bright anime catchlight
-    px(img, x0 + 1, y0 + 1, WHITE)
-    px(img, x0 + 3, y0 + 3, (255, 255, 255, 255))
-    # Outer lash tick
-    hline(img, x0 + 1, x0 + 3, y0 + 4, iris_h)
-
-
-def draw_pointed_hat(
-    img, y_off, crown_h, crown_b, crown_s, brim_h, brim_b, brim_s,
-    band_c, band_d, tip_h, tip_b, ribbon_c=None, ribbon_d=None,
-    pompom_c=None, lean=0, wide=False,
-):
-    """Detailed flared Witch Hat Atelier pointed cone hat (hennin-style)."""
-    y = y_off
-    # Graceful curved cone spire (15 rows tall)
-    for dy in range(0, 15):
-        yy = y + dy
-        t = dy / 14.0
-        half_w = 1 + int(t * t * 10 + t * 2)
-        shift = int((1 - t) * lean * 2)
-        cx = 31 + shift
-        x0 = cx - half_w
-        x1 = cx + half_w
-        if dy <= 2:
-            # Metal cap / finial at tip
-            for x in range(x0, x1 + 1):
-                c = tip_h if x <= cx else tip_b
-                px(img, x, yy, c)
-        elif dy == 13:
-            # Accent ribbon band
-            for x in range(x0, x1 + 1):
-                px(img, x, yy, band_c if x < x1 - 2 else band_d)
-        elif dy == 14:
-            for x in range(x0, x1 + 1):
-                px(img, x, yy, band_d)
-        else:
-            for x in range(x0, x1 + 1):
-                rel = (x - x0) / max(1, (x1 - x0))
-                if rel < 0.28:
-                    c = crown_h
-                elif rel < 0.72:
-                    c = crown_b
-                else:
-                    c = crown_s
-                px(img, x, yy, c)
-    # Tiny fold highlight on cone
-    px(img, 29, y + 8, crown_h)
-    px(img, 28, y + 10, crown_h)
-    px(img, 34, y + 9, crown_s)
-    px(img, 35, y + 11, crown_s)
-
-    # Flared sculpted witch-hat brim (curving gently over forehead!)
-    bx0, bx1 = (11, 52) if wide else (13, 50)
-    by = y + 15
-    for dx_row, (dy, shrink, col_mode) in enumerate([(0, 0, "top"), (1, 1, "mid"), (2, 3, "under")]):
-        lx, rx = bx0 + shrink, bx1 - shrink
-        for x in range(lx, rx + 1):
-            # Arch the brim slightly higher in center to show face cleanly!
-            arch = -1 if 24 <= x <= 39 else (0 if 18 <= x <= 45 else 1)
-            yy = by + dy + arch
-            if col_mode == "top":
-                c = brim_h if x < 31 else (brim_b if x < 43 else brim_s)
-            elif col_mode == "mid":
-                c = brim_b if x < 38 else brim_s
-            else:
-                c = brim_s
-            px(img, x, yy, c)
-    # Gold clasp/stitch detail on center brim
-    px(img, 31, by + 13 - 13, brim_h)  # safe no-op
-
-    # Optional fluffy pompom at tip (Olruggio's swapped pompom!)
-    if pompom_c:
-        ellipse_fill(img, 31 + lean * 2, y - 1, 2.6, 2.2, pompom_c)
-        px(img, 30 + lean * 2, y - 2, WHITE)
-
-    # Optional trailing ribbon hanging from right brim
-    if ribbon_c:
-        for dy in range(0, 14):
-            rx = (45 if wide else 43) + (dy // 5)
-            ry = by + 2 + dy
-            px(img, rx, ry, ribbon_c)
-            px(img, rx + 1, ry, ribbon_d if ribbon_d else ribbon_c)
-            if dy > 9:
-                px(img, rx + 2, ry, ribbon_d if ribbon_d else ribbon_c)
-
-
-def build_apprentice_frame(cfg, frame_name):
-    """64x64 detailed pixel-art sprite for Coco, Agott, Tetia, or Richeh."""
-    img = make_canvas()
-    cid = cfg["id"]
-    hair_h, hair_b, hair_s = cfg["hair"]
-    eye_d, eye_b, eye_h = cfg["eye"]
-    acc, acc_d = cfg["accent"], cfg["accent_d"]
-    mc_m, mc_h = cfg["magic"]
-
-    bob = 0
-    leg_l = 0
-    leg_r = 0
-    arm_l = 0
-    arm_r = 0
-    magic = 0
+def anim_params(frame_name):
+    bob = leg_l = leg_r = arm_l = arm_r = magic = 0
     sleep = False
-
     if frame_name == "idle_1":
         bob = 1
     elif frame_name == "walk_0":
@@ -282,787 +163,955 @@ def build_apprentice_frame(cfg, frame_name):
     elif frame_name == "walk_3":
         bob = -1
     elif frame_name == "magic_0":
-        arm_r = -4
+        arm_r = -3
         magic = 1
     elif frame_name == "magic_1":
-        bob = -2
-        arm_l = -2
-        arm_r = -6
+        bob = -1
+        arm_l = -1
+        arm_r = -5
         magic = 2
     elif frame_name == "sleep_0":
         sleep = True
-        bob = 5
+        bob = 2
+    return bob, leg_l, leg_r, arm_l, arm_r, magic, sleep
 
-    y0 = 4 + bob
 
-    # ── Back hair (behind body) ───────────────────────────────────────────
-    if cid == "richeh":
-        # Long flowing ice-blue hair streaming down past capelet
-        for yy in range(y0 + 21, y0 + 49):
-            w = 13 + (yy - (y0 + 21)) // 10
-            hline(img, 31 - w, 32 + w, yy, hair_s if yy > y0 + 40 else hair_b)
-            hline(img, 31 - w, 31 - w + 3, yy, hair_h)
-            hline(img, 32 + w - 3, 32 + w, yy, hair_s)
-        # Soft hair tips
-        for dx in (-14, -10, 10, 14):
-            px(img, 31 + dx, y0 + 49, hair_s)
-    elif cid == "tetia":
-        # Big fluffy curly pink pigtails bouncing on both sides!
-        ellipse_fill(img, 16, y0 + 26, 5.5, 6.5, hair_b)
-        ellipse_fill(img, 15, y0 + 24, 3.5, 4.0, hair_h)
-        ellipse_fill(img, 14, y0 + 32, 3.5, 3.5, hair_s)
-        ellipse_fill(img, 47, y0 + 26, 5.5, 6.5, hair_b)
-        ellipse_fill(img, 46, y0 + 24, 3.5, 4.0, hair_h)
-        ellipse_fill(img, 49, y0 + 32, 3.5, 3.5, hair_s)
-        # Cute bow hair ties
-        rect(img, 20, y0 + 22, 22, y0 + 24, acc_d)
-        rect(img, 41, y0 + 22, 43, y0 + 24, acc_d)
-    elif cid == "agott":
-        # Long sleek dark violet-black hair peeking behind shoulders
-        for yy in range(y0 + 22, y0 + 40):
-            hline(img, 20, 43, yy, hair_s)
-            hline(img, 20, 22, yy, hair_b)
+def draw_pleated_cross_panel(img, cx, y0, y1):
+    """Distinctive ribbed/cross-hatched bodice panel worn by Agott, Tetia & Richeh."""
+    rect(img, cx - 3, y0, cx + 3, y1, CREAM_L)
+    for yy in range(y0, y1 + 1):
+        px(img, cx, yy, CREAM_D)
+        if yy % 2 == 0:
+            line(img, cx - 3, yy, cx, yy + 2, CREAM_S)
+            line(img, cx + 3, yy, cx, yy + 2, CREAM_S)
 
-    # ── Boots & legs ─────────────────────────────────────────────────────
+
+def draw_small_eye(img, x, y, iris_c, sleep=False, happy=False):
+    if sleep or happy:
+        hline(img, x, x + 2, y + 1, INK)
+        return
+    hline(img, x, x + 2, y, INK)
+    px(img, x, y + 1, WHITE)
+    px(img, x + 1, y + 1, iris_c)
+    px(img, x + 2, y + 1, INK)
+    px(img, x + 1, y + 2, iris_c)
+    px(img, x + 2, y + 2, INK)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. COCO (blue cone hat w/ white triangle front, yellow-green bob, blue split cloak, yellow shoes)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_coco(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 28 + bob
+    BL_L, BL_B, BL_S = (108, 168, 196, 255), (72, 134, 164, 255), (46, 94, 120, 255)
+    GR_L, GR_B, GR_S = (202, 224, 122, 255), (164, 194, 92, 255), (120, 148, 62, 255)
+    TIGHT = (38, 36, 46, 255)
+    SHOE = (206, 172, 62, 255)
+    SHOE_S = (148, 118, 36, 255)
+
+    # Legs & yellow shoes
     if not sleep:
-        for lx, ly in ((24, 53 + leg_l), (35, 53 + leg_r)):
-            # Stocking/leg peek
-            rect(img, lx, ly - 3, lx + 4, ly, UNI_S)
-            # Detailed brown leather boot
-            rect(img, lx - 1, ly, lx + 5, ly + 5, BOOT_B)
-            vline(img, lx - 1, ly, ly + 4, BOOT_H)
-            vline(img, lx + 5, ly, ly + 5, BOOT_S)
-            hline(img, lx - 1, lx + 5, ly + 5, BOOT_S)
-            # Gold boot buckle
-            px(img, lx + 1, ly + 1, GOLD_B)
-            px(img, lx + 2, ly + 1, GOLD_H)
+        rect(img, 26, 68 + ll, 28, 74 + ll, TIGHT)
+        rect(img, 35, 68 + lr, 37, 74 + lr, TIGHT)
+        rect(img, 25, 74 + ll, 29, 76 + ll, SHOE)
+        hline(img, 25, 29, 76 + ll, SHOE_S)
+        rect(img, 34, 74 + lr, 38, 76 + lr, SHOE)
+        hline(img, 34, 38, 76 + lr, SHOE_S)
     else:
-        rect(img, 21, 56, 28, 59, BOOT_B)
-        rect(img, 35, 56, 42, 59, BOOT_S)
-        hline(img, 21, 28, 59, BOOT_S)
+        rect(img, 25, 74, 30, 77, SHOE_S)
+        rect(img, 33, 74, 38, 77, SHOE_S)
 
-    # ── Pleated ivory tunic dress ────────────────────────────────────────
-    skirt_top = y0 + 39
-    skirt_bot = min(53 if not sleep else 56, y0 + 50)
-    for yy in range(skirt_top, skirt_bot + 1):
-        t = (yy - skirt_top) / max(1, (skirt_bot - skirt_top))
-        hw = 9 + int(t * 5)
-        hline(img, 31 - hw, 32 + hw, yy, UNI_B)
-        # Left highlight, right shadow
-        hline(img, 31 - hw, 31 - hw + 2, yy, UNI_H)
-        hline(img, 32 + hw - 2, 32 + hw, yy, UNI_S)
-        # Crisp vertical pleats
-        vline(img, 27, skirt_top, skirt_bot, UNI_S)
-        vline(img, 36, skirt_top, skirt_bot, UNI_S)
-    # Teal trim along skirt hem
-    hw_bot = 14 if not sleep else 13
-    hline(img, 31 - hw_bot, 32 + hw_bot, skirt_bot - 2, TEAL_H)
-    hline(img, 31 - hw_bot, 32 + hw_bot, skirt_bot - 1, TEAL_B)
-    hline(img, 31 - hw_bot, 32 + hw_bot, skirt_bot, TEAL_S)
+    # Cream pleated skirt underneath
+    for yy in range(y + 23, min(69, y + 40)):
+        hw = 7 + (yy - (y + 23)) // 3
+        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
+        hline(img, 31 - hw, 31 - hw + 2, yy, CREAM_L)
+        hline(img, 32 + hw - 2, 32 + hw, yy, CREAM_S)
+        if yy % 4 == 0:
+            px(img, 28, yy, CREAM_S)
+            px(img, 35, yy, CREAM_S)
 
-    # Accent waist sash + gold buckle
-    hline(img, 22, 41, skirt_top, acc)
-    hline(img, 22, 41, skirt_top + 1, acc_d)
-    rect(img, 30, skirt_top, 33, skirt_top + 1, GOLD_B)
-    px(img, 30, skirt_top, GOLD_H)
+    # Iconic split BLUE cape-cloak (two long front panels + flared side wings)
+    for yy in range(y + 16, min(65, y + 36)):
+        t = (yy - (y + 16)) / 20.0
+        # Back wing flare
+        wx = 9 + int(t * 7)
+        hline(img, 31 - wx, 32 - 6, yy, BL_S)
+        hline(img, 31 + 6, 32 + wx, yy, BL_S)
+        # Front blue rectangular panels with small black buttons
+        hline(img, 25, 30, yy, BL_B)
+        hline(img, 33, 38, yy, BL_B)
+        px(img, 25, yy, BL_L)
+        px(img, 38, yy, BL_S)
+    # Small black buttons & pocket slits
+    for by in (y + 20, y + 23):
+        px(img, 27, by, INK)
+        px(img, 36, by, INK)
+    vline(img, 26, y + 29, y + 32, INK_SOFT)
+    vline(img, 37, y + 29, y + 32, INK_SOFT)
+    # Black pointed collar bow tie
+    px(img, 31, y + 16, INK); px(img, 32, y + 16, INK)
+    px(img, 30, y + 17, INK); px(img, 33, y + 17, INK)
+    px(img, 31, y + 18, INK); px(img, 32, y + 18, INK)
+    # Arms peeking out (outstretched cute sleeves)
+    line(img, 21, y + 20, 15, y + 24 + al, CREAM_L)
+    line(img, 21, y + 21, 15, y + 25 + al, CREAM_S)
+    ellipse(img, 14, y + 25 + al, 1.8, 1.8, SKIN_B)
+    line(img, 42, y + 20, 48, y + 24 + ar, CREAM_L)
+    line(img, 42, y + 21, 48, y + 25 + ar, CREAM_S)
+    ellipse(img, 49, y + 25 + ar, 1.8, 1.8, SKIN_B)
 
-    # ── Iconic flared shoulder capelet ────────────────────────────────────
-    cape_top = y0 + 31
-    cape_bot = y0 + 40
-    for yy in range(cape_top, cape_bot + 1):
-        t = (yy - cape_top) / max(1, (cape_bot - cape_top))
-        hw = 9 + int(t * 8)
-        hline(img, 31 - hw, 32 + hw, yy, UNI_B)
-        hline(img, 31 - hw, 31 - hw + 3, yy, UNI_H)
-        hline(img, 32 + hw - 3, 32 + hw, yy, UNI_S)
-        # Center vertical opening crease
-        px(img, 31, yy, UNI_S)
-        px(img, 32, yy, UNI_D)
-    # High teal collar
-    hline(img, 24, 39, cape_top, TEAL_H)
-    hline(img, 23, 40, cape_top + 1, TEAL_B)
-    # Scalloped teal bottom trim
-    hline(img, 14, 49, cape_bot - 1, TEAL_B)
-    hline(img, 14, 49, cape_bot, TEAL_S)
-    hline(img, 15, 28, cape_bot - 1, TEAL_H)
-    # Gold diamond clasp + ribbon bow + brass buttons
-    rect(img, 29, cape_top + 2, 34, cape_top + 4, GOLD_B)
-    px(img, 30, cape_top + 2, GOLD_H)
-    px(img, 31, cape_top + 3, WHITE)
-    # Character accent bow beneath clasp
-    hline(img, 28, 35, cape_top + 5, acc)
-    px(img, 29, cape_top + 6, acc_d)
-    px(img, 34, cape_top + 6, acc_d)
-    px(img, 31, cape_top + 5, GOLD_H)
-    # Brass buttons down front panel
-    px(img, 27, cape_top + 5, GOLD_B)
-    px(img, 36, cape_top + 5, GOLD_B)
-    px(img, 26, cape_top + 7, GOLD_B)
-    px(img, 37, cape_top + 7, GOLD_B)
+    # Head & yellow-green bob
+    ellipse(img, 31.5, y + 9.5, 6.2, 6.0, SKIN_B)
+    ellipse(img, 29.5, y + 8.5, 3.2, 3.2, SKIN_L)
+    # Bob hair framing face
+    rect(img, 24, y + 6, 26, y + 14, GR_B)
+    vline(img, 24, y + 8, y + 13, GR_L)
+    rect(img, 37, y + 6, 39, y + 14, GR_S)
+    vline(img, 38, y + 7, y + 13, GR_B)
+    hline(img, 25, 38, y + 4, GR_B)
+    hline(img, 26, 34, y + 4, GR_L)
+    px(img, 29, y + 5, GR_B); px(img, 33, y + 5, GR_B)
+    # Round warm eyes & gentle smile
+    draw_small_eye(img, 27, y + 9, (92, 128, 52, 255), sleep=sleep, happy=(magic == 2))
+    draw_small_eye(img, 34, y + 9, (92, 128, 52, 255), sleep=sleep, happy=(magic == 2))
+    px(img, 26, y + 11, BLUSH); px(img, 37, y + 11, BLUSH)
+    hline(img, 30, 33, y + 13, MOUTH)
 
-    # ── Arms / layered sleeves & hands ───────────────────────────────────
-    rect(img, 14, y0 + 38 + arm_l, 17, y0 + 41 + arm_l, TEAL_B)
-    ellipse_fill(img, 15.5, y0 + 42.5 + arm_l, 2.2, 2.2, SKIN_B)
+    # Iconic BLUE cone hat with WHITE triangle forehead panel & YELLOW tassel!
+    for dy in range(0, 16):
+        yy = y - 12 + dy
+        hw = 1 + int((dy / 15.0) * 6.5)
+        for x in range(31 - hw, 32 + hw + 1):
+            if dy >= 9 and abs(x - 31.5) <= (dy - 8) * 0.9:
+                px(img, x, yy, CREAM_L if x < 32 else CREAM_B)
+            else:
+                px(img, x, yy, BL_L if x < 30 else (BL_B if x < 34 else BL_S))
+    # Yellow tassel at tip
+    rect(img, 31, y - 14, 33, y - 12, GOLD_B)
+    px(img, 31, y - 14, GOLD_L)
 
-    rect(img, 46, y0 + 38 + arm_r, 49, y0 + 41 + arm_r, TEAL_B)
-    ellipse_fill(img, 47.5, y0 + 42.5 + arm_r, 2.2, 2.2, SKIN_B)
-
-    # ── Big expressive anime head & face ─────────────────────────────────
-    # Neck
-    rect(img, 29, y0 + 29, 34, y0 + 31, SKIN_S)
-    # Rounded anime face (20px wide x 15px tall!)
-    ellipse_fill(img, 31.5, y0 + 24.5, 10.2, 7.6, SKIN_B)
-    ellipse_fill(img, 28.5, y0 + 23.0, 5.5, 4.5, SKIN_H)
-    # Soft chin shadow
-    hline(img, 27, 36, y0 + 31, SKIN_S)
-
-    # ── Hair framing face & layered anime bangs ──────────────────────────
-    if cid == "coco":
-        # Bright blondish-green bob with fluffy side strands
-        rect(img, 20, y0 + 17, 23, y0 + 29, hair_b)
-        rect(img, 19, y0 + 21, 21, y0 + 30, hair_h)
-        rect(img, 40, y0 + 17, 43, y0 + 29, hair_s)
-        rect(img, 42, y0 + 21, 44, y0 + 30, hair_b)
-        # Curled bob tips at cheeks
-        hline(img, 18, 22, y0 + 30, hair_b)
-        hline(img, 41, 45, y0 + 30, hair_s)
-        # Layered pointed bangs across forehead
-        hline(img, 21, 42, y0 + 16, hair_b)
-        hline(img, 21, 42, y0 + 17, hair_b)
-        hline(img, 23, 33, y0 + 16, hair_h)
-        for bx, bh in ((23, 4), (27, 3), (31, 5), (35, 3), (39, 4)):
-            vline(img, bx, y0 + 17, y0 + 17 + bh, hair_b if bx < 36 else hair_s)
-            vline(img, bx + 1, y0 + 17, y0 + 16 + bh, hair_h if bx < 32 else hair_b)
-    elif cid == "agott":
-        # Sleek dark violet-black hair with sharp face-framing hime locks
-        rect(img, 19, y0 + 17, 23, y0 + 32, hair_b)
-        rect(img, 40, y0 + 17, 44, y0 + 32, hair_s)
-        vline(img, 21, y0 + 18, y0 + 30, hair_h)
-        hline(img, 21, 42, y0 + 16, hair_b)
-        hline(img, 21, 42, y0 + 17, hair_b)
-        # Sharp parted bangs
-        for bx, bh in ((24, 4), (28, 4), (32, 3), (36, 4), (39, 5)):
-            vline(img, bx, y0 + 17, y0 + 17 + bh, hair_b if bx < 36 else hair_s)
-        hline(img, 24, 34, y0 + 17, hair_h)
-    elif cid == "tetia":
-        # Bright pink wavy side-locks & cheerful bangs
-        rect(img, 20, y0 + 17, 23, y0 + 28, hair_b)
-        rect(img, 40, y0 + 17, 43, y0 + 28, hair_s)
-        hline(img, 21, 42, y0 + 16, hair_b)
-        hline(img, 21, 42, y0 + 17, hair_h)
-        for bx, bh in ((23, 3), (27, 4), (31, 4), (35, 4), (39, 3)):
-            vline(img, bx, y0 + 17, y0 + 17 + bh, hair_b)
-            px(img, bx + 1, y0 + 18, hair_h)
-    elif cid == "richeh":
-        # Long ice-blue straight bangs & neat face-framing side-locks
-        rect(img, 19, y0 + 17, 23, y0 + 33, hair_b)
-        rect(img, 40, y0 + 17, 44, y0 + 33, hair_s)
-        vline(img, 20, y0 + 18, y0 + 32, hair_h)
-        hline(img, 21, 42, y0 + 16, hair_h)
-        hline(img, 21, 42, y0 + 17, hair_b)
-        hline(img, 22, 41, y0 + 18, hair_b)
-        hline(img, 23, 40, y0 + 19, hair_b)
-        px(img, 31, y0 + 20, hair_b)
-        px(img, 32, y0 + 20, hair_b)
-
-    # ── Eyebrows, Anime Eyes, Blush, Nose & Mouth ────────────────────────
-    ey = y0 + 22
-    if cid == "coco":
-        hline(img, 24, 27, ey - 2, hair_s)
-        hline(img, 36, 39, ey - 2, hair_s)
-        draw_anime_eye(img, 24, ey, eye_d, eye_b, eye_h, sleep=sleep, happy=(magic == 2))
-        draw_anime_eye(img, 35, ey, eye_d, eye_b, eye_h, sleep=sleep, happy=(magic == 2))
-        # Optimistic warm smile
-        px(img, 30, y0 + 29, MOUTH)
-        px(img, 31, y0 + 30, MOUTH_OPEN)
-        px(img, 32, y0 + 30, MOUTH_OPEN)
-        px(img, 33, y0 + 29, MOUTH)
-    elif cid == "agott":
-        # Determined angled brows
-        hline(img, 24, 27, ey - 2, INK_SOFT)
-        px(img, 27, ey - 1, INK_SOFT)
-        hline(img, 36, 39, ey - 2, INK_SOFT)
-        px(img, 36, ey - 1, INK_SOFT)
-        draw_anime_eye(img, 24, ey, eye_d, eye_b, eye_h, sleep=sleep, fierce=True)
-        draw_anime_eye(img, 35, ey, eye_d, eye_b, eye_h, sleep=sleep, fierce=True)
-        # Confident subtle smirk
-        hline(img, 30, 33, y0 + 29, MOUTH)
-        px(img, 33, y0 + 28, MOUTH)
-    elif cid == "tetia":
-        hline(img, 24, 27, ey - 2, hair_s)
-        hline(img, 36, 39, ey - 2, hair_s)
-        draw_anime_eye(img, 24, ey, eye_d, eye_b, eye_h, sleep=sleep, happy=(magic == 2 or frame_name == "idle_1"))
-        draw_anime_eye(img, 35, ey, eye_d, eye_b, eye_h, sleep=sleep, happy=(magic == 2 or frame_name == "idle_1"))
-        # Beaming happy mouth
-        hline(img, 30, 33, y0 + 29, MOUTH)
-        px(img, 30, y0 + 30, MOUTH_OPEN)
-        px(img, 31, y0 + 30, (244, 150, 158, 255))
-        px(img, 32, y0 + 30, (244, 150, 158, 255))
-        px(img, 33, y0 + 30, MOUTH_OPEN)
-    elif cid == "richeh":
-        hline(img, 24, 27, ey - 1, hair_s)
-        hline(img, 36, 39, ey - 1, hair_s)
-        draw_anime_eye(img, 24, ey, eye_d, eye_b, eye_h, sleep=sleep)
-        draw_anime_eye(img, 35, ey, eye_d, eye_b, eye_h, sleep=sleep)
-        # Tiny quiet neutral mouth
-        hline(img, 31, 32, y0 + 29, MOUTH)
-
-    # Tiny nose & soft rosy blush streaks
-    px(img, 31, y0 + 27, SKIN_S)
-    hline(img, 23, 25, y0 + 27, BLUSH)
-    hline(img, 38, 40, y0 + 27, BLUSH)
-
-    # ── Iconic pointed witch hat ─────────────────────────────────────────
-    draw_pointed_hat(
-        img,
-        y_off=y0,
-        crown_h=UNI_H, crown_b=UNI_B, crown_s=UNI_S,
-        brim_h=TEAL_H, brim_b=TEAL_B, brim_s=TEAL_S,
-        band_c=acc, band_d=acc_d,
-        tip_h=GOLD_H, tip_b=GOLD_B,
-        ribbon_c=acc if cid in ("agott", "richeh") else None,
-        ribbon_d=acc_d if cid in ("agott", "richeh") else None,
-        lean=0 if bob >= 0 else -1,
-    )
-
-    img = add_outline(img, INK)
-
-    # Magic sparkles outside outline
+    img = outline(img)
     if magic == 1:
-        draw_sparkle(img, 53, y0 + 34, mc_m, mc_h, size=3)
+        sparkle(img, 53, y + 20, GR_B, GR_L, 3)
     elif magic == 2:
-        draw_sparkle(img, 54, y0 + 30, mc_m, mc_h, size=4)
-        draw_sparkle(img, 10, y0 + 33, mc_m, mc_h, size=3)
-        px(img, 56, y0 + 42, mc_h)
-        px(img, 50, y0 + 44, mc_m)
+        sparkle(img, 54, y + 16, GR_B, GR_L, 4)
+        sparkle(img, 10, y + 18, GR_B, GR_L, 3)
     if sleep:
-        draw_zzz(img, 50, y0 + 10, mc_h)
-
+        draw_zzz(img, 48, y - 4, GR_L)
     return img
 
 
-def build_qifrey_frame(frame_name):
-    """64x64 detailed pixel-art sprite for Master Qifrey (white robes, asymmetric glasses, blue eye)."""
-    img = make_canvas()
-    bob = 0
-    leg_l = leg_r = arm_r = magic = 0
-    sleep = False
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. QIFREY (TALL slender man, spiky silver-white hair, gold monocle, broad white cape w/ gold flaps)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_qifrey(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 14 + bob
+    RH, RB, RS = (250, 248, 242, 255), (228, 224, 214, 255), (182, 176, 166, 255)
+    WH, WB, WS = (244, 244, 246, 255), (212, 214, 220, 255), (168, 172, 182, 255)
+    BLK = (34, 32, 38, 255)
+    BOOT = (62, 42, 34, 255)
 
-    if frame_name == "idle_1":
-        bob = 1
-    elif frame_name == "walk_0":
-        leg_l, leg_r = -2, 2
-    elif frame_name == "walk_1":
-        bob = -1
-    elif frame_name == "walk_2":
-        leg_l, leg_r = 2, -2
-    elif frame_name == "walk_3":
-        bob = -1
-    elif frame_name == "magic_0":
-        arm_r = -4
-        magic = 1
-    elif frame_name == "magic_1":
-        bob = -2
-        arm_r = -6
-        magic = 2
-    elif frame_name == "sleep_0":
-        sleep = True
-        bob = 5
-
-    y0 = 3 + bob
-
-    ROBE_H = (254, 254, 255, 255)
-    ROBE_B = (228, 232, 242, 255)
-    ROBE_S = (178, 188, 206, 255)
-    ROBE_D = (138, 148, 168, 255)
-    HAIR_H = (255, 255, 255, 255)
-    HAIR_B = (232, 238, 248, 255)
-    HAIR_S = (186, 198, 218, 255)
-    BLACK = (36, 40, 54, 255)
-    BLACK_H = (66, 72, 92, 255)
-
-    # Dark boots
+    # Tall chunky dark brown boots
     if not sleep:
-        for lx, ly in ((24, 55 + leg_l), (35, 55 + leg_r)):
-            rect(img, lx, ly, lx + 5, ly + 5, BLACK)
-            vline(img, lx, ly, ly + 4, BLACK_H)
-            px(img, lx + 2, ly + 1, GOLD_B)
+        rect(img, 24, 67 + ll, 29, 76 + ll, BOOT)
+        rect(img, 34, 67 + lr, 39, 76 + lr, BOOT)
+        hline(img, 24, 29, 68 + ll, (96, 68, 52, 255))
+        hline(img, 34, 39, 68 + lr, (96, 68, 52, 255))
     else:
-        rect(img, 22, 57, 41, 60, BLACK)
+        rect(img, 24, 73, 39, 77, BOOT)
 
-    # Long graceful layered white-ivory witch robes
-    robe_top = y0 + 31
-    robe_bot = min(56 if not sleep else 57, y0 + 53)
-    for yy in range(robe_top, robe_bot + 1):
-        t = (yy - robe_top) / max(1, (robe_bot - robe_top))
-        hw = 9 + int(t * 9)
-        hline(img, 31 - hw, 32 + hw, yy, ROBE_B)
-        hline(img, 31 - hw, 31 - hw + 3, yy, ROBE_H)
-        hline(img, 32 + hw - 3, 32 + hw, yy, ROBE_S)
-        # Cloak fold lines
-        if yy > robe_top + 6:
-            px(img, 25 - int(t * 2), yy, ROBE_S)
-            px(img, 38 + int(t * 2), yy, ROBE_S)
-    # Shoulder cape edge
-    hline(img, 17, 46, robe_top + 8, ROBE_S)
-    hline(img, 18, 30, robe_top + 7, ROBE_H)
-    # Gold sun/star emblem subtly embroidered on lower cloak
-    draw_sparkle(img, 24, robe_bot - 6, GOLD_B, GOLD_H, size=2)
-    draw_sparkle(img, 39, robe_bot - 4, GOLD_B, GOLD_H, size=1)
+    # Long flowing ivory pleated inner robe
+    for yy in range(y + 19, min(69, y + 54)):
+        t = (yy - (y + 19)) / 35.0
+        hw = 7 + int(t * 7)
+        hline(img, 31 - hw, 32 + hw, yy, RB)
+        if yy % 2 == 0 or True:
+            for fx in (28, 31, 35):
+                px(img, fx, yy, RS)
+    # Brown belt at waist
+    hline(img, 24, 39, y + 32, (82, 58, 42, 255))
+    hline(img, 24, 39, y + 33, (62, 42, 30, 255))
 
-    # Black turtleneck collar peeking cleanly inside white collar
-    rect(img, 27, robe_top - 1, 36, robe_top + 2, BLACK)
-    hline(img, 28, 35, robe_top, BLACK_H)
-    # Ornate brass pendant clasp & double vertical button row
-    rect(img, 29, robe_top + 2, 34, robe_top + 4, GOLD_B)
-    px(img, 30, robe_top + 2, GOLD_H)
-    for by_btn in (robe_top + 6, robe_top + 10, robe_top + 14):
-        px(img, 30, by_btn, GOLD_B)
-        px(img, 33, by_btn, GOLD_B)
-        px(img, 30, by_btn - 1, GOLD_H)
+    # Broad sweeping outer cape (dramatic wide silhouette!)
+    for yy in range(y + 17, min(67, y + 51)):
+        t = (yy - (y + 17)) / 34.0
+        wx = 11 + int(t * 9)
+        hline(img, 31 - wx, 25 - int(t * 2), yy, RB)
+        hline(img, 31 - wx, 31 - wx + 2, yy, RH)
+        hline(img, 38 + int(t * 2), 32 + wx, yy, RB)
+        hline(img, 32 + wx - 2, 32 + wx, yy, RS)
 
-    # Hand peeking out
-    ellipse_fill(img, 48, y0 + 42 + arm_r, 2.2, 2.2, SKIN_H)
+    # Iconic diagonal gold-embroidered shoulder flaps!
+    for i in range(0, 10):
+        lx, ly = 22 - i // 2, y + 18 + i
+        rx, ry = 41 + i // 2, y + 18 + i
+        rect(img, lx - 3, ly, lx + 2, ly + 1, RH)
+        rect(img, rx - 2, ry, rx + 3, ry + 1, RH)
+        if i % 2 == 0:
+            px(img, lx, ly, GOLD_B)
+            px(img, rx, ry, GOLD_B)
+    # Black turtleneck collar + gold sun/crescent clasp & tassel
+    rect(img, 27, y + 16, 36, y + 23, BLK)
+    hline(img, 25, 38, y + 19, GOLD_B)
+    hline(img, 27, 36, y + 19, GOLD_L)
+    vline(img, 31, y + 20, y + 26, GOLD_B)
+    px(img, 32, y + 26, GOLD_L)
+    # Black inner sleeves
+    rect(img, 18, y + 24 + al, 20, y + 36 + al, BLK)
+    rect(img, 43, y + 24 + ar, 45, y + 36 + ar, BLK)
+    ellipse(img, 18, y + 38 + al, 1.8, 1.8, SKIN_L)
+    ellipse(img, 45, y + 38 + ar, 1.8, 1.8, SKIN_L)
 
-    # Face (fair, gentle features)
-    rect(img, 29, y0 + 29, 34, y0 + 31, SKIN_S)
-    ellipse_fill(img, 31.5, y0 + 24.5, 10.0, 7.6, SKIN_H)
-    ellipse_fill(img, 29.0, y0 + 23.0, 5.5, 4.5, WHITE)
-    hline(img, 27, 36, y0 + 31, SKIN_S)
-
-    # Soft silvery-white hair with delicate wispy bangs
-    rect(img, 19, y0 + 17, 23, y0 + 31, HAIR_B)
-    rect(img, 40, y0 + 17, 44, y0 + 31, HAIR_S)
-    vline(img, 20, y0 + 18, y0 + 29, HAIR_H)
-    hline(img, 21, 42, y0 + 16, HAIR_H)
-    hline(img, 21, 42, y0 + 17, HAIR_B)
-    for bx, bh in ((23, 6), (27, 4), (31, 3), (35, 4), (39, 5)):
-        vline(img, bx, y0 + 17, y0 + 17 + bh, HAIR_B if bx < 36 else HAIR_S)
-        vline(img, bx + 1, y0 + 17, y0 + 16 + bh, HAIR_H if bx < 32 else HAIR_B)
-
-    # Iconic asymmetric glasses: right lens (viewer left) dark opaque, left lens (viewer right) clear blue eye!
-    ey = y0 + 22
-    hline(img, 24, 28, ey - 2, HAIR_S)
-    hline(img, 35, 39, ey - 2, HAIR_S)
+    # Masculine angular face (NOT round/girlish!)
+    rect(img, 27, y + 7, 36, y + 13, SKIN_L)
+    hline(img, 28, 35, y + 14, SKIN_B)
+    hline(img, 29, 34, y + 15, SKIN_S)
+    # Spiky silver-white hair fanning out under hat
+    hline(img, 24, 39, y + 6, WB)
+    for sx, sy in ((22, y + 7), (23, y + 9), (24, y + 10), (41, y + 7), (40, y + 9), (39, y + 10)):
+        rect(img, sx, sy, sx + 1, sy + 1, WH if sx < 32 else WS)
+    px(img, 28, y + 7, WH); px(img, 33, y + 7, WB)
+    # Asymmetric gold glasses/monocle (right eye dark/tinted, left eye clear calm!)
     if sleep:
-        hline(img, 24, 28, ey + 3, INK)
-        hline(img, 35, 39, ey + 3, INK)
+        hline(img, 28, 30, y + 10, INK)
+        hline(img, 33, 35, y + 10, INK)
     else:
-        # Left lens (viewer right) — clear with bright calm sky-blue eye
-        draw_anime_eye(img, 35, ey, (42, 112, 186, 255), (86, 172, 236, 255), (176, 226, 255, 255))
-        # Gold rim around clear lens
-        hline(img, 34, 40, ey - 1, GOLD_B)
-        hline(img, 34, 40, ey + 5, GOLD_B)
-        vline(img, 34, ey, ey + 4, GOLD_B)
-        vline(img, 40, ey, ey + 4, GOLD_B)
-        # Bridge
-        hline(img, 29, 34, ey + 2, GOLD_H)
-        # Dark right lens (viewer left) — opaque obsidian lens with specular slash!
-        rect(img, 24, ey, 28, ey + 4, (32, 34, 46, 255))
-        px(img, 25, ey + 1, (92, 102, 126, 255))
-        px(img, 26, ey + 2, (92, 102, 126, 255))
-        hline(img, 23, 29, ey - 1, GOLD_B)
-        hline(img, 23, 29, ey + 5, GOLD_B)
-        vline(img, 23, ey, ey + 4, GOLD_B)
-        vline(img, 29, ey, ey + 4, GOLD_B)
+        rect(img, 28, y + 9, 30, y + 11, (48, 52, 62, 255))
+        px(img, 28, y + 9, GOLD_L)
+        px(img, 31, y + 10, GOLD_B)
+        px(img, 32, y + 10, GOLD_B)
+        px(img, 33, y + 9, INK); px(img, 34, y + 9, INK)
+        px(img, 33, y + 10, (112, 168, 224, 255)); px(img, 34, y + 10, INK)
+    # Confident calm smile
+    hline(img, 30, 33, y + 13, MOUTH)
 
-    # Gentle warm knowing smile & nose
-    px(img, 31, y0 + 27, SKIN_S)
-    hline(img, 30, 33, y0 + 29, MOUTH)
-    px(img, 33, y0 + 28, MOUTH)
+    # Tall sharp WHITE cone hat + long curved BLACK ribbon trailing right!
+    for dy in range(0, 18):
+        yy = y - 12 + dy
+        hw = 1 + int((dy / 17.0) * 7.5)
+        for x in range(31 - hw, 32 + hw + 1):
+            px(img, x, yy, RH if x < 31 else (RB if x < 35 else RS))
+    hline(img, 23, 40, y + 5, RS)
+    # Curved black ribbon trailing down right side
+    for dy in range(0, 26):
+        rx = 33 + int(dy * 0.52)
+        if rx < 50:
+            px(img, rx, y - 11 + dy, BLK)
 
-    # Wide flared white pointed hat with long trailing black ribbon & brass finial
-    draw_pointed_hat(
-        img,
-        y_off=y0,
-        crown_h=ROBE_H, crown_b=ROBE_B, crown_s=ROBE_S,
-        brim_h=ROBE_H, brim_b=ROBE_B, brim_s=ROBE_S,
-        band_c=BLACK, band_d=INK,
-        tip_h=GOLD_H, tip_b=GOLD_B,
-        ribbon_c=BLACK_H, ribbon_d=BLACK,
-        lean=0 if bob >= 0 else -1,
-        wide=True,
-    )
-
-    img = add_outline(img, INK)
-
-    W_M, W_H = (96, 186, 248, 255), (212, 242, 255, 255)
+    img = outline(img)
     if magic == 1:
-        draw_sparkle(img, 54, y0 + 34, W_M, W_H, size=3)
+        sparkle(img, 54, y + 26, (96, 186, 248, 255), (208, 242, 255, 255), 3)
     elif magic == 2:
-        draw_sparkle(img, 54, y0 + 29, W_M, W_H, size=4)
-        draw_sparkle(img, 9, y0 + 33, W_M, W_H, size=3)
+        sparkle(img, 54, y + 22, (96, 186, 248, 255), (208, 242, 255, 255), 4)
+        sparkle(img, 9, y + 26, (96, 186, 248, 255), (208, 242, 255, 255), 3)
     if sleep:
-        draw_zzz(img, 50, y0 + 10, W_H)
+        draw_zzz(img, 48, y - 2, (208, 242, 255, 255))
     return img
 
 
-def build_olruggio_frame(frame_name):
-    """64x64 detailed pixel-art sprite for Olruggio (dark velvet cloak, stubble, swapped white pompom)."""
-    img = make_canvas()
-    bob = 0
-    leg_l = leg_r = arm_r = magic = 0
-    sleep = False
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. BRUSHBUDDY (Tiny ALL cream-white curled fluffy caterpillar — NO blue tail!)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_brushbuddy(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    FL, FB, FS = (252, 248, 238, 255), (236, 228, 214, 255), (202, 194, 178, 255)
+    hop = -2 if fname in ("walk_1", "magic_1") else (-1 if fname == "walk_3" else 0)
+    by = 66 + hop
 
-    if frame_name == "idle_1":
-        bob = 1
-    elif frame_name == "walk_0":
-        leg_l, leg_r = -2, 2
-    elif frame_name == "walk_1":
-        bob = -1
-    elif frame_name == "walk_2":
-        leg_l, leg_r = 2, -2
-    elif frame_name == "walk_3":
-        bob = -1
-    elif frame_name == "magic_0":
-        arm_r = -4
-        magic = 1
-    elif frame_name == "magic_1":
-        bob = -2
-        arm_r = -6
-        magic = 2
-    elif frame_name == "sleep_0":
-        sleep = True
-        bob = 5
+    if sleep:
+        # Curled up cream snowball
+        ellipse(img, 32, 70, 9.5, 6.2, FB)
+        ellipse(img, 30, 68, 7.0, 4.5, FL)
+        px(img, 27, 69, INK); px(img, 31, 69, INK)
+        ellipse(img, 41, 71, 3.0, 3.0, FL)
+    else:
+        # Iconic cute U/S-curled cream-white fudemushi body + round pompom tail!
+        st = 1 if fname == "walk_0" else (-1 if fname == "walk_2" else 0)
+        # Body bottom curve
+        ellipse(img, 30, by + 5, 10 + st, 4.2, FB)
+        ellipse(img, 30, by + 4, 8 + st, 2.8, FL)
+        hline(img, 22, 38, by + 8, FS)
+        # Rising rounded head on the left
+        ellipse(img, 23 - st, by - 2, 4.8, 5.8, FB)
+        ellipse(img, 22 - st, by - 3, 3.8, 4.4, FL)
+        # Cute tiny dot eyes looking forward!
+        px(img, 21 - st, by - 3, INK)
+        px(img, 24 - st, by - 3, INK)
+        # Tiny fluffy cream tail pompom on the right (ALL CREAM, NO BLUE!)
+        ellipse(img, 40 + st, by + 5, 3.4, 3.2, FL)
+        px(img, 42 + st, by + 6, FB)
 
-    y0 = 3 + bob
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 44, by - 8, (218, 174, 68, 255), (254, 240, 172, 255), 2)
+    elif magic == 2:
+        sparkle(img, 44, by - 10, (218, 174, 68, 255), (254, 240, 172, 255), 3)
+        sparkle(img, 14, by - 8, (218, 174, 68, 255), (254, 240, 172, 255), 2)
+    if sleep:
+        draw_zzz(img, 42, 54, (240, 234, 222, 255))
+    return img
 
-    CL_H = (82, 98, 138, 255)
-    CL_B = (48, 58, 84, 255)
-    CL_S = (28, 34, 52, 255)
-    BLUE = (86, 142, 212, 255)
-    BLUE_S = (52, 92, 152, 255)
-    HAIR_H = (76, 82, 98, 255)
-    HAIR_B = (38, 42, 54, 255)
-    HAIR_S = (24, 26, 36, 255)
-    SLEEVE = (242, 244, 250, 255)
-    STUBBLE = (118, 98, 88, 255)
-    POMPOM = (248, 244, 234, 255)
 
-    # Dark boots
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. AGOTT ARKLAUM (short curly jet-black cloud hair, serious face, cream pleated dress)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_agott(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 26 + bob
+    HR_L, HR_B, HR_S = (66, 56, 84, 255), (34, 28, 46, 255), (20, 16, 28, 255)
+    TIGHT = (32, 30, 38, 255)
+
+    # Legs & black buckled shoes
     if not sleep:
-        for lx, ly in ((24, 55 + leg_l), (35, 55 + leg_r)):
-            rect(img, lx, ly, lx + 5, ly + 5, CL_S)
-            vline(img, lx, ly, ly + 4, CL_B)
+        rect(img, 26, 65 + ll, 28, 74 + ll, TIGHT)
+        rect(img, 35, 65 + lr, 37, 74 + lr, TIGHT)
+        rect(img, 25, 74 + ll, 29, 76 + ll, INK)
+        px(img, 27, 74 + ll, GOLD_B)
+        rect(img, 34, 74 + lr, 38, 76 + lr, INK)
+        px(img, 36, 74 + lr, GOLD_B)
     else:
-        rect(img, 22, 57, 41, 60, CL_S)
+        rect(img, 25, 74, 38, 77, INK)
 
-    # Heavy velvet dark hooded cloak
-    cloak_top = y0 + 31
-    cloak_bot = min(56 if not sleep else 57, y0 + 53)
-    for yy in range(cloak_top, cloak_bot + 1):
-        t = (yy - cloak_top) / max(1, (cloak_bot - cloak_top))
-        hw = 10 + int(t * 9)
-        hline(img, 31 - hw, 32 + hw, yy, CL_B)
-        hline(img, 31 - hw, 31 - hw + 3, yy, CL_H)
-        hline(img, 32 + hw - 3, 32 + hw, yy, CL_S)
-    # Rich cobalt-blue trim along hem
-    hw_b = 19 if not sleep else 18
-    hline(img, 31 - hw_b, 32 + hw_b, cloak_bot - 2, BLUE)
-    hline(img, 31 - hw_b, 32 + hw_b, cloak_bot - 1, BLUE_S)
-    # Golden belt & brass collar clasp
-    hline(img, 20, 43, cloak_top + 10, GOLD_B)
-    hline(img, 20, 43, cloak_top + 11, GOLD_S)
-    rect(img, 29, cloak_top + 9, 34, cloak_top + 12, GOLD_H)
-    rect(img, 30, cloak_top + 10, 33, cloak_top + 11, GOLD_S)
-    rect(img, 29, cloak_top + 1, 34, cloak_top + 3, GOLD_B)
-    px(img, 30, cloak_top + 1, GOLD_H)
-    # Crisp white shirt cuff peeking from heavy cloak
-    rect(img, 45, y0 + 39 + arm_r, 49, y0 + 42 + arm_r, SLEEVE)
-    ellipse_fill(img, 48.5, y0 + 43 + arm_r, 2.3, 2.2, SKIN_B)
+    # Flared cream pleated dress
+    for yy in range(y + 24, min(67, y + 40)):
+        t = (yy - (y + 24)) / 16.0
+        hw = 6 + int(t * 7)
+        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
+        hline(img, 31 - hw, 31 - hw + 2, yy, CREAM_L)
+        hline(img, 32 + hw - 2, 32 + hw, yy, CREAM_S)
+        if yy % 2 == 0:
+            px(img, 29, yy, CREAM_S)
+            px(img, 34, yy, CREAM_S)
+    # Upper bodice with cross-hatched front panel
+    rect(img, 25, y + 15, 38, y + 24, CREAM_B)
+    hline(img, 25, 38, y + 24, CREAM_S)
+    draw_pleated_cross_panel(img, 31, y + 15, y + 22)
+    # Puffed sleeves & arms
+    line(img, 25, y + 17, 19, y + 28 + al, CREAM_B)
+    line(img, 24, y + 17, 18, y + 28 + al, CREAM_L)
+    ellipse(img, 18, y + 29 + al, 1.8, 1.8, SKIN_B)
+    line(img, 38, y + 17, 44, y + 28 + ar, CREAM_B)
+    line(img, 39, y + 17, 45, y + 28 + ar, CREAM_S)
+    ellipse(img, 45, y + 29 + ar, 1.8, 1.8, SKIN_B)
 
-    # Face (warm skin + gruff chin stubble!)
-    rect(img, 29, y0 + 29, 34, y0 + 31, SKIN_S)
-    ellipse_fill(img, 31.5, y0 + 24.5, 10.2, 7.6, SKIN_B)
-    ellipse_fill(img, 28.5, y0 + 23.0, 5.2, 4.2, SKIN_H)
-    # Subtle stippled goatee/stubble along jaw & chin
-    for sx in (26, 28, 30, 32, 34, 36):
-        px(img, sx, y0 + 30, STUBBLE)
-    for sx in (28, 29, 31, 32, 34, 35):
-        px(img, sx, y0 + 31, STUBBLE)
-    px(img, 31, y0 + 30, HAIR_B)
-    px(img, 32, y0 + 30, HAIR_B)
+    # Big round cloud of SHORT CURLY BLACK HAIR (unmistakable Agott!)
+    ellipse(img, 31.5, y + 5.5, 9.8, 7.6, HR_B)
+    ellipse(img, 26.5, y + 4.5, 4.2, 4.2, HR_L)
+    ellipse(img, 37.5, y + 6.5, 4.0, 4.2, HR_S)
+    # Curly bumps around silhouette
+    for cx, cy in ((22, y + 5), (25, y - 1), (31, y - 2), (37, y - 1), (41, y + 5), (23, y + 10), (40, y + 10)):
+        ellipse(img, cx, cy, 2.3, 2.1, HR_B if cx < 35 else HR_S)
+    # Serious composed face
+    ellipse(img, 31.5, y + 9.8, 5.8, 5.2, SKIN_B)
+    ellipse(img, 29.8, y + 9.0, 3.0, 2.8, SKIN_L)
+    # Dark curly bangs dipping between eyes
+    hline(img, 26, 37, y + 6, HR_B)
+    px(img, 28, y + 7, HR_B); px(img, 31, y + 7, HR_B); px(img, 35, y + 7, HR_S)
+    # Sharp serious violet-dark eyes
+    draw_small_eye(img, 27, y + 9, (98, 74, 146, 255), sleep=sleep)
+    draw_small_eye(img, 34, y + 9, (98, 74, 146, 255), sleep=sleep)
+    hline(img, 30, 32, y + 13, MOUTH)
 
-    # Tousled messy dark hair
-    rect(img, 19, y0 + 17, 23, y0 + 29, HAIR_B)
-    rect(img, 40, y0 + 17, 44, y0 + 29, HAIR_S)
-    hline(img, 21, 42, y0 + 16, HAIR_B)
-    hline(img, 21, 42, y0 + 17, HAIR_B)
-    for bx, bh in ((23, 5), (27, 4), (31, 4), (35, 3), (39, 5)):
-        vline(img, bx, y0 + 17, y0 + 17 + bh, HAIR_B)
-        px(img, bx + 1, y0 + 18, HAIR_H)
-
-    # Gruff eyebrows & cool blue anime eyes
-    ey = y0 + 22
-    hline(img, 24, 28, ey - 2, INK)
-    px(img, 28, ey - 1, INK)
-    hline(img, 35, 39, ey - 2, INK)
-    px(img, 35, ey - 1, INK)
-    draw_anime_eye(img, 24, ey, (48, 96, 162, 255), (96, 156, 218, 255), (168, 212, 248, 255), sleep=sleep, fierce=True)
-    draw_anime_eye(img, 35, ey, (48, 96, 162, 255), (96, 156, 218, 255), (168, 212, 248, 255), sleep=sleep, fierce=True)
-    # Nose & slight gruff smirk
-    px(img, 31, y0 + 27, SKIN_S)
-    hline(img, 30, 33, y0 + 29, MOUTH)
-
-    # Dark velvet pointed hat with Qifrey's swapped light pompom & blue diamond band!
-    draw_pointed_hat(
-        img,
-        y_off=y0,
-        crown_h=CL_H, crown_b=CL_B, crown_s=CL_S,
-        brim_h=CL_H, brim_b=CL_B, brim_s=CL_S,
-        band_c=BLUE, band_d=BLUE_S,
-        tip_h=GOLD_H, tip_b=GOLD_B,
-        pompom_c=POMPOM,
-        lean=0 if bob >= 0 else -1,
-        wide=True,
-    )
-    # Diamond ornaments on hat band
-    for dx in (25, 31, 37):
-        px(img, dx, y0 + 13, GOLD_H)
-        px(img, dx, y0 + 14, GOLD_B)
-
-    img = add_outline(img, INK)
-
-    F_M, F_H = (249, 115, 22, 255), (254, 240, 138, 255)
+    img = outline(img)
     if magic == 1:
-        draw_sparkle(img, 54, y0 + 34, F_M, F_H, size=3)
+        sparkle(img, 51, y + 18, (139, 92, 246, 255), (222, 200, 255, 255), 3)
     elif magic == 2:
-        draw_sparkle(img, 54, y0 + 29, F_M, F_H, size=4)
-        draw_sparkle(img, 9, y0 + 33, F_M, F_H, size=3)
+        sparkle(img, 52, y + 14, (139, 92, 246, 255), (222, 200, 255, 255), 4)
+        sparkle(img, 12, y + 16, (139, 92, 246, 255), (222, 200, 255, 255), 3)
     if sleep:
-        draw_zzz(img, 50, y0 + 10, F_H)
+        draw_zzz(img, 46, y - 2, (222, 200, 255, 255))
     return img
 
 
-def build_brushbuddy_frame(frame_name):
-    """64x64 detailed fluffy white Brushbuddy (Fudemushi) with magic blue ink-brush tail."""
-    img = make_canvas()
-    FUR_H = (255, 255, 255, 255)
-    FUR_B = (238, 242, 250, 255)
-    FUR_S = (196, 208, 228, 255)
-    INK_M = (60, 96, 178, 255)
-    INK_H = (118, 162, 242, 255)
-    INK_D = (34, 56, 118, 255)
+# ─────────────────────────────────────────────────────────────────────────────
+# 5. TETIA (curly dusty peach-pink high pigtails, beaming smile, clasped hands, tan boots)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_tetia(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 24 + bob
+    PK_L, PK_B, PK_S = (234, 182, 168, 255), (206, 144, 132, 255), (168, 108, 98, 255)
+    TAN_L, TAN_B, TAN_S = (212, 168, 118, 255), (186, 138, 92, 255), (142, 98, 62, 255)
 
-    stretch = hop = wag = magic = 0
-    sleep = False
-
-    if frame_name == "idle_1":
-        hop = 1
-        wag = -1
-    elif frame_name == "walk_0":
-        stretch = 2
-    elif frame_name == "walk_1":
-        hop = -3
-        wag = -2
-    elif frame_name == "walk_2":
-        stretch = -2
-    elif frame_name == "walk_3":
-        hop = -2
-        wag = 2
-    elif frame_name == "magic_0":
-        hop = -2
-        wag = -3
-        magic = 1
-    elif frame_name == "magic_1":
-        hop = -4
-        wag = -3
-        magic = 2
-    elif frame_name == "sleep_0":
-        sleep = True
-        hop = 2
-
-    by = 46 + hop
-
-    if sleep:
-        # Cozy curled fluffy white snowball!
-        ellipse_fill(img, 32, 48, 15, 11, FUR_B)
-        ellipse_fill(img, 29, 45, 11, 8, FUR_H)
-        hline(img, 20, 44, 58, FUR_S)
-        # Curled ink-dipped brush tail hugging body
-        ellipse_fill(img, 44, 48, 5, 5, INK_M)
-        ellipse_fill(img, 43, 46, 2.5, 2.5, INK_H)
-        # Cute closed sleeping eyes & blush
-        hline(img, 22, 26, 48, INK)
-        hline(img, 30, 34, 48, INK)
-        hline(img, 20, 22, 50, BLUSH)
-        hline(img, 34, 36, 50, BLUSH)
+    # Legs & mid-calf tan boots
+    if not sleep:
+        rect(img, 26, 62 + ll, 28, 66 + ll, (36, 32, 42, 255))
+        rect(img, 35, 62 + lr, 37, 66 + lr, (36, 32, 42, 255))
+        rect(img, 25, 66 + ll, 29, 76 + ll, TAN_B)
+        vline(img, 25, 66 + ll, 75 + ll, TAN_L)
+        hline(img, 25, 29, 76 + ll, TAN_S)
+        rect(img, 34, 66 + lr, 38, 76 + lr, TAN_B)
+        vline(img, 38, 66 + lr, 75 + lr, TAN_S)
+        hline(img, 34, 38, 76 + lr, TAN_S)
     else:
-        # Big luxurious upturned brush-tail dipped in blue magic ink!
-        tx = 44 + stretch
-        ty = by - 14 + wag
-        ellipse_fill(img, tx, by - 4, 6.5, 9.5, FUR_B)
-        ellipse_fill(img, tx - 1, by - 6, 4.0, 6.0, FUR_H)
-        # Pointed ink-dipped brush tip
-        ellipse_fill(img, tx + 2, ty + 2, 5.2, 6.0, INK_M)
-        ellipse_fill(img, tx + 1, ty, 3.0, 3.5, INK_H)
-        ellipse_fill(img, tx + 4, ty + 4, 2.6, 2.6, INK_D)
-        px(img, tx + 2, ty - 4, INK_M)
-        px(img, tx + 3, ty - 5, INK_D)
+        rect(img, 25, 73, 38, 77, TAN_B)
 
-        # Plump furry elongated body
-        xh = 21 - stretch
-        ellipse_fill(img, 32, by + 2, 13 + stretch, 7.5, FUR_B)
-        ellipse_fill(img, 31, by, 11 + stretch, 5.0, FUR_H)
-        hline(img, 22, 42, by + 9, FUR_S)
+    # Cream pleated dress w/ lace ruffle hem
+    for yy in range(y + 24, min(63, y + 39)):
+        hw = 6 + (yy - (y + 24)) // 3
+        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
+        hline(img, 31 - hw, 31 - hw + 2, yy, CREAM_L)
+        hline(img, 32 + hw - 2, 32 + hw, yy, CREAM_S)
+    # Ruffle peek
+    for rx in range(24, 40, 2):
+        px(img, rx, min(63, y + 39), CREAM_L)
+    # Bodice with cross-hatched panel
+    rect(img, 25, y + 15, 38, y + 24, CREAM_B)
+    draw_pleated_cross_panel(img, 31, y + 15, y + 22)
+    # Shy cheerful hands clasped near chest!
+    line(img, 25, y + 17, 23, y + 22, CREAM_L)
+    line(img, 38, y + 17, 40, y + 22, CREAM_S)
+    ellipse(img, 28, y + 18 + al, 2.0, 2.0, SKIN_B)
+    ellipse(img, 35, y + 18 + ar, 2.0, 2.0, SKIN_B)
 
-        # Fluffy neck ruff
-        ellipse_fill(img, xh + 3, by + 1, 8.5, 8.0, FUR_H)
+    # High curly dusty peach-pink pigtails flowing behind shoulders
+    ellipse(img, 21, y + 5, 3.8, 3.8, PK_B)
+    ellipse(img, 20, y + 11, 3.6, 5.2, PK_S)
+    ellipse(img, 42, y + 5, 3.8, 3.8, PK_B)
+    ellipse(img, 43, y + 11, 3.6, 5.2, PK_S)
+    # Top hair & rounded cheerful face
+    ellipse(img, 31.5, y + 8.5, 6.2, 6.0, PK_B)
+    ellipse(img, 29.5, y + 6.5, 4.0, 3.2, PK_L)
+    ellipse(img, 31.5, y + 10.0, 5.8, 5.2, SKIN_B)
+    ellipse(img, 29.8, y + 9.2, 3.0, 2.8, SKIN_L)
+    # Wispy pink bangs
+    hline(img, 26, 37, y + 6, PK_L)
+    px(img, 28, y + 7, PK_B); px(img, 32, y + 7, PK_B); px(img, 35, y + 7, PK_S)
+    # Big happy sparkling eyes & beaming smile
+    draw_small_eye(img, 27, y + 9, (192, 108, 106, 255), sleep=sleep, happy=(magic == 2 or fname == "idle_1"))
+    draw_small_eye(img, 34, y + 9, (192, 108, 106, 255), sleep=sleep, happy=(magic == 2 or fname == "idle_1"))
+    px(img, 26, y + 11, BLUSH); px(img, 37, y + 11, BLUSH)
+    hline(img, 29, 34, y + 13, MOUTH)
+    px(img, 31, y + 14, (224, 128, 134, 255))
 
-        # Big adorable round head with expressive glossy eyes
-        ellipse_fill(img, xh, by - 5, 9.5, 8.5, FUR_H)
-        ellipse_fill(img, xh + 2, by - 3, 7.5, 6.5, FUR_B)
-        ellipse_fill(img, xh - 2, by - 7, 6.5, 5.5, FUR_H)
-        # Cute little ears / fur tufts
-        ellipse_fill(img, xh - 6, by - 12, 2.8, 3.2, FUR_H)
-        ellipse_fill(img, xh + 4, by - 12, 2.8, 3.2, FUR_H)
-        px(img, xh - 6, by - 12, BLUSH)
-        px(img, xh + 4, by - 12, BLUSH)
-        # Big glossy dark eyes with white catchlights!
-        for ex in (xh - 5, xh + 2):
-            rect(img, ex, by - 7, ex + 2, by - 4, INK)
-            px(img, ex, by - 7, WHITE)
-            px(img, ex + 2, by - 5, (186, 212, 255, 255))
-        # Cute pink nose & tiny smile + rosy cheeks
-        px(img, xh - 1, by - 3, (228, 128, 140, 255))
-        px(img, xh, by - 3, (228, 128, 140, 255))
-        hline(img, xh - 7, xh - 5, by - 3, BLUSH)
-        hline(img, xh + 4, xh + 6, by - 3, BLUSH)
-
-        # Cute stubby paws
-        for pax in (xh - 2, xh + 5, 36, 42):
-            ellipse_fill(img, pax, by + 10, 2.6, 2.0, FUR_S)
-
-    img = add_outline(img, INK)
-
-    M_M, M_H = (96, 138, 218, 255), (210, 236, 255, 255)
+    img = outline(img)
     if magic == 1:
-        draw_sparkle(img, 54, by - 16, M_M, M_H, size=3)
+        sparkle(img, 51, y + 18, (244, 114, 182, 255), (255, 218, 238, 255), 3)
     elif magic == 2:
-        draw_sparkle(img, 54, by - 18, M_M, M_H, size=4)
-        draw_sparkle(img, 10, by - 12, M_M, M_H, size=3)
+        sparkle(img, 52, y + 14, (244, 114, 182, 255), (255, 218, 238, 255), 4)
+        sparkle(img, 12, y + 16, (244, 114, 182, 255), (255, 218, 238, 255), 3)
     if sleep:
-        draw_zzz(img, 48, 30, M_H)
+        draw_zzz(img, 46, y - 2, (255, 218, 238, 255))
     return img
 
 
-APPRENTICES = [
-    {
-        "id": "coco",
-        "name": "Coco",
-        "role": "Apprentice · Wind Magic",
-        "season": "Summer",
-        "color": "#C8D856",
-        "hair": ((242, 244, 138, 255), (200, 216, 86, 255), (144, 166, 52, 255)),
-        "eye": ((88, 114, 24, 255), (154, 184, 52, 255), (222, 238, 124, 255)),
-        "accent": (200, 216, 86, 255),
-        "accent_d": (132, 152, 46, 255),
-        "magic": ((196, 224, 92, 255), (248, 255, 198, 255)),
-        "quote": "Magic exists to bring wonder!",
-    },
-    {
-        "id": "agott",
-        "name": "Agott Arklaum",
-        "role": "Apprentice · Bestial Magic",
-        "season": "Autumn",
-        "color": "#8B5CF6",
-        "hair": ((86, 66, 124, 255), (46, 36, 68, 255), (28, 22, 44, 255)),
-        "eye": ((72, 36, 138, 255), (142, 92, 242, 255), (212, 184, 255, 255)),
-        "accent": (139, 92, 246, 255),
-        "accent_d": (92, 54, 176, 255),
-        "magic": ((156, 108, 248, 255), (232, 214, 255, 255)),
-        "quote": "Draw the circle with precision.",
-    },
-    {
-        "id": "tetia",
-        "name": "Tetia",
-        "role": "Apprentice · Sand Magic",
-        "season": "Spring",
-        "color": "#F472B6",
-        "hair": ((255, 192, 222, 255), (244, 114, 182, 255), (200, 68, 134, 255)),
-        "eye": ((166, 44, 104, 255), (238, 92, 162, 255), (255, 188, 222, 255)),
-        "accent": (244, 114, 182, 255),
-        "accent_d": (196, 68, 132, 255),
-        "magic": ((248, 128, 188, 255), (255, 222, 240, 255)),
-        "quote": "Let's make everyone smile today!",
-    },
-    {
-        "id": "richeh",
-        "name": "Richeh",
-        "role": "Apprentice · Crystal Magic",
-        "season": "Winter",
-        "color": "#60A5FA",
-        "hair": ((224, 240, 255, 255), (147, 197, 253, 255), (92, 158, 246, 255)),
-        "eye": ((38, 96, 182, 255), (86, 162, 244, 255), (192, 232, 255, 255)),
-        "accent": (96, 165, 250, 255),
-        "accent_d": (56, 118, 204, 255),
-        "magic": ((116, 192, 255, 255), (228, 246, 255, 255)),
-        "quote": "...I'll do it my own way.",
-    },
-]
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. RICHEH (shortest girl, very long silky ice-blue hair, quiet face, grey cuffed boots)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_richeh(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 30 + bob
+    BL_L, BL_B, BL_S = (212, 228, 238, 255), (168, 198, 218, 255), (122, 156, 180, 255)
+    GRY_L, GRY_B, GRY_S = (182, 174, 162, 255), (154, 146, 134, 255), (114, 106, 98, 255)
 
-CHARACTER_META = APPRENTICES + [
-    {
-        "id": "qifrey",
-        "name": "Qifrey",
-        "role": "Master · Water Magic",
-        "season": "Moon",
-        "color": "#CBD5E1",
-        "quote": "Never stop questioning your art.",
-    },
-    {
-        "id": "olruggio",
-        "name": "Olruggio",
-        "role": "Watchful Eye · Fire Magic",
-        "season": "Sun",
-        "color": "#F97316",
-        "quote": "Finish your work, then get some sleep.",
-    },
-    {
-        "id": "brushbuddy",
-        "name": "Brushbuddy",
-        "role": "Atelier Mascot · Fudemushi",
-        "season": "Ink",
-        "color": "#608AD9",
-        "quote": "Squeak! (Follows the magic ink)",
-    },
+    # Short wrinkled grey-taupe boots
+    if not sleep:
+        rect(img, 26, 70 + ll, 30, 76 + ll, GRY_B)
+        hline(img, 25, 30, 70 + ll, GRY_L)
+        hline(img, 26, 30, 76 + ll, GRY_S)
+        rect(img, 33, 70 + lr, 37, 76 + lr, GRY_B)
+        hline(img, 33, 38, 70 + lr, GRY_L)
+        hline(img, 33, 37, 76 + lr, GRY_S)
+    else:
+        rect(img, 25, 74, 38, 77, GRY_B)
+
+    # Cream long straight dress
+    for yy in range(y + 15, min(70, y + 40)):
+        hw = 6 + (yy - (y + 15)) // 6
+        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
+        hline(img, 31 - hw, 31 - hw + 1, yy, CREAM_L)
+        hline(img, 32 + hw - 1, 32 + hw, yy, CREAM_S)
+    draw_pleated_cross_panel(img, 31, y + 15, y + 22)
+
+    # Very long silky pale ICE-BLUE hair cascading down BOTH sides past her knees!
+    for yy in range(y + 4, min(62, y + 32)):
+        w_l = 8 + (yy - (y + 4)) // 12
+        hline(img, 31 - w_l, 25, yy, BL_B)
+        px(img, 31 - w_l, yy, BL_L)
+        hline(img, 38, 32 + w_l, yy, BL_B)
+        px(img, 32 + w_l, yy, BL_S)
+    # Soft hair curtain highlight over crown
+    ellipse(img, 31.5, y + 6.5, 7.2, 5.5, BL_B)
+    ellipse(img, 29.5, y + 4.5, 4.2, 2.8, BL_L)
+
+    # Quiet calm round face
+    ellipse(img, 31.5, y + 9.8, 5.6, 5.0, SKIN_B)
+    ellipse(img, 29.8, y + 9.0, 2.8, 2.6, SKIN_L)
+    # Neat parted bangs
+    px(img, 28, y + 6, BL_B); px(img, 35, y + 6, BL_B)
+    draw_small_eye(img, 27, y + 9, (74, 134, 186, 255), sleep=sleep)
+    draw_small_eye(img, 34, y + 9, (74, 134, 186, 255), sleep=sleep)
+    px(img, 31, y + 13, MOUTH); px(img, 32, y + 13, MOUTH)
+
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 51, y + 18, (96, 165, 250, 255), (218, 240, 255, 255), 3)
+    elif magic == 2:
+        sparkle(img, 52, y + 14, (96, 165, 250, 255), (218, 240, 255, 255), 4)
+        sparkle(img, 12, y + 16, (96, 165, 250, 255), (218, 240, 255, 255), 3)
+    if sleep:
+        draw_zzz(img, 46, y - 2, (218, 240, 255, 255))
+    return img
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7. OLRUGGIO (TALL man, black gold-trimmed hat, beard/stubble, black/royal-blue cape, spiral belt)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_olruggio(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 16 + bob
+    BLK_L, BLK_B, BLK_S = (58, 60, 74, 255), (34, 34, 44, 255), (20, 20, 28, 255)
+    RY_L, RY_B, RY_S = (76, 138, 212, 255), (44, 102, 178, 255), (28, 66, 122, 255)
+    BRZ_L, BRZ_B = (158, 122, 86, 255), (108, 78, 52, 255)
+
+    # White trousers & black strapped shoes
+    if not sleep:
+        rect(img, 26, 68 + ll, 28, 74 + ll, CREAM_B)
+        rect(img, 35, 68 + lr, 37, 74 + lr, CREAM_B)
+        rect(img, 25, 74 + ll, 29, 76 + ll, BLK_S)
+        rect(img, 34, 74 + lr, 38, 76 + lr, BLK_S)
+    else:
+        rect(img, 25, 73, 38, 77, BLK_S)
+
+    # Long black robe + dramatic royal-blue lined cape
+    for yy in range(y + 17, min(69, y + 52)):
+        t = (yy - (y + 17)) / 35.0
+        wx = 10 + int(t * 9)
+        hw = 7 + int(t * 4)
+        # Outer black cape
+        hline(img, 31 - wx, 32 + wx, yy, BLK_B)
+        hline(img, 31 - wx, 31 - wx + 2, yy, BLK_L)
+        # Vibrant royal-blue cape lining flanking torso!
+        if yy < y + 40:
+            hline(img, 31 - wx + 4, 26, yy, RY_B)
+            hline(img, 37, 32 + wx - 4, yy, RY_B)
+            if yy % 4 == 0:
+                px(img, 24 - int(t * 2), yy, GOLD_B)
+                px(img, 39 + int(t * 2), yy, GOLD_B)
+        else:
+            # Blue inner lining peeking bottom right
+            hline(img, 32 + hw + 1, 32 + wx - 2, yy, RY_S)
+        # Inner black skirt
+        if yy >= y + 32:
+            hline(img, 31 - hw, 32 + hw, yy, BLK_S)
+
+    # White shirt peeking at upper chest + gold clasp & tassels
+    rect(img, 27, y + 18, 36, y + 29, CREAM_L)
+    vline(img, 31, y + 17, y + 25, GOLD_B)
+    px(img, 32, y + 25, GOLD_L)
+    # Ornate bronze DOUBLE-SPIRAL belt buckle!
+    hline(img, 23, 40, y + 30, BRZ_B)
+    ellipse(img, 29, y + 30, 2.2, 2.2, BRZ_L)
+    ellipse(img, 34, y + 30, 2.2, 2.2, BRZ_L)
+    px(img, 29, y + 30, BRZ_B); px(img, 34, y + 30, BRZ_B)
+
+    # Hands
+    ellipse(img, 18, y + 38 + al, 1.8, 1.8, SKIN_B)
+    ellipse(img, 45, y + 38 + ar, 1.8, 1.8, SKIN_B)
+
+    # Mature masculine face w/ messy dark bangs & distinct short beard/stubble!
+    rect(img, 27, y + 7, 36, y + 14, SKIN_B)
+    hline(img, 28, 35, y + 15, SKIN_S)
+    # Dark messy bangs covering forehead
+    rect(img, 25, y + 5, 38, y + 8, BLK_B)
+    px(img, 28, y + 9, BLK_B); px(img, 31, y + 9, BLK_B); px(img, 35, y + 9, BLK_S)
+    # Calm tired eyes
+    if sleep:
+        hline(img, 28, 30, y + 10, INK)
+        hline(img, 33, 35, y + 10, INK)
+    else:
+        hline(img, 28, 30, y + 10, INK); px(img, 29, y + 11, (96, 148, 206, 255))
+        hline(img, 33, 35, y + 10, INK); px(img, 34, y + 11, (96, 148, 206, 255))
+    # Distinct short black/charcoal beard & mustache framing jaw
+    for bx in (27, 29, 31, 32, 34, 36):
+        px(img, bx, y + 14, BLK_L)
+    hline(img, 29, 34, y + 13, INK_SOFT)
+    px(img, 31, y + 15, BLK_L); px(img, 32, y + 15, BLK_L)
+
+    # Tall BLACK cone hat with GOLD diamond band & gold tip
+    for dy in range(0, 17):
+        yy = y - 12 + dy
+        hw = 1 + int((dy / 16.0) * 6.8)
+        for x in range(31 - hw, 32 + hw + 1):
+            if dy <= 2:
+                px(img, x, yy, GOLD_L if x < 32 else GOLD_B)
+            elif dy == 15:
+                px(img, x, yy, GOLD_B)
+            else:
+                px(img, x, yy, BLK_L if x < 30 else (BLK_B if x < 34 else BLK_S))
+    px(img, 31, y - 5, GOLD_B); px(img, 31, y - 3, GOLD_L)
+
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 54, y + 26, (249, 115, 22, 255), (254, 236, 138, 255), 3)
+    elif magic == 2:
+        sparkle(img, 54, y + 22, (249, 115, 22, 255), (254, 236, 138, 255), 4)
+        sparkle(img, 9, y + 26, (249, 115, 22, 255), (254, 236, 138, 255), 3)
+    if sleep:
+        draw_zzz(img, 48, y - 2, (254, 236, 138, 255))
+    return img
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8. TARTAH (NEW — olive-green hat, copper-orange hair, green jagged cloak, cream tunic)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_tartah(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 28 + bob
+    OL_L, OL_B, OL_S = (162, 182, 92, 255), (132, 152, 68, 255), (92, 110, 44, 255)
+    OR_L, OR_B, OR_S = (212, 128, 78, 255), (178, 98, 56, 255), (134, 68, 38, 255)
+    BRN = (92, 64, 42, 255)
+    TIGHT = (38, 34, 38, 255)
+
+    # Dark trousers & brown shin boots
+    if not sleep:
+        rect(img, 26, 62 + ll, 28, 70 + ll, TIGHT)
+        rect(img, 35, 62 + lr, 37, 70 + lr, TIGHT)
+        rect(img, 25, 68 + ll, 29, 76 + ll, BRN)
+        rect(img, 34, 68 + lr, 38, 76 + lr, BRN)
+    else:
+        rect(img, 25, 74, 38, 77, BRN)
+
+    # Cream tunic shirt & dark belt
+    rect(img, 25, y + 15, 38, y + 34, CREAM_B)
+    hline(img, 25, 38, y + 25, BRN)
+    vline(img, 31, y + 16, y + 24, CREAM_S)
+    # Open olive-green jagged-hem cloak flanking tunic!
+    for yy in range(y + 15, min(68, y + 38)):
+        t = (yy - (y + 15)) / 23.0
+        wx = 9 + int(t * 6)
+        hline(img, 31 - wx, 25, yy, OL_B)
+        hline(img, 38, 32 + wx, yy, OL_B)
+        px(img, 31 - wx, yy, OL_L)
+        px(img, 32 + wx, yy, OL_S)
+    # Dark brown shoulder collar
+    hline(img, 24, 39, y + 15, BRN)
+    hline(img, 23, 40, y + 16, (72, 48, 32, 255))
+    # Arms
+    ellipse(img, 18, y + 29 + al, 1.8, 1.8, SKIN_B)
+    ellipse(img, 45, y + 29 + ar, 1.8, 1.8, SKIN_B)
+
+    # Face & short messy copper-orange curls
+    ellipse(img, 31.5, y + 9.5, 5.8, 5.4, SKIN_B)
+    ellipse(img, 29.8, y + 8.5, 3.0, 2.8, SKIN_L)
+    hline(img, 25, 38, y + 5, OR_B)
+    for hx in (24, 25, 38, 39):
+        rect(img, hx, y + 6, hx + 1, y + 9, OR_L if hx < 30 else OR_S)
+    draw_small_eye(img, 27, y + 9, (112, 134, 72, 255), sleep=sleep)
+    draw_small_eye(img, 34, y + 9, (112, 134, 72, 255), sleep=sleep)
+    hline(img, 30, 33, y + 13, MOUTH)
+
+    # Olive-green cone hat w/ white forehead band & tiny dark tuft!
+    for dy in range(0, 14):
+        yy = y - 10 + dy
+        hw = 1 + int((dy / 13.0) * 6.0)
+        for x in range(31 - hw, 32 + hw + 1):
+            if dy >= 10:
+                px(img, x, yy, CREAM_L if x < 33 else CREAM_B)
+            else:
+                px(img, x, yy, OL_L if x < 31 else OL_B)
+    px(img, 31, y - 11, OL_S); px(img, 32, y - 12, OL_S)
+
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 51, y + 18, OL_B, OL_L, 3)
+    elif magic == 2:
+        sparkle(img, 52, y + 14, OL_B, OL_L, 4)
+        sparkle(img, 12, y + 16, OL_B, OL_L, 3)
+    if sleep:
+        draw_zzz(img, 46, y - 2, OL_L)
+    return img
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 9. EUINI (NEW — forest-green gold-halo hat, black bangs hiding eyes, emerald-lined cape, red sash)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_euini(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 26 + bob
+    GR_L, GR_B, GR_S = (76, 142, 102, 255), (46, 106, 72, 255), (28, 68, 46, 255)
+    DK_L, DK_B, DK_S = (58, 62, 72, 255), (36, 38, 46, 255), (22, 24, 30, 255)
+    GRY = (148, 144, 138, 255)
+    RED = (184, 68, 48, 255)
+
+    # Shoes & red ankle ties
+    if not sleep:
+        rect(img, 26, 71 + ll, 28, 76 + ll, DK_S)
+        rect(img, 35, 71 + lr, 37, 76 + lr, DK_S)
+        px(img, 25, 70 + ll, RED); px(img, 38, 70 + lr, RED)
+    else:
+        rect(img, 25, 74, 38, 77, DK_S)
+
+    # Grey buttoned inner robe + red waist sash
+    for yy in range(y + 15, min(70, y + 44)):
+        hw = 5 + (yy - (y + 15)) // 6
+        hline(img, 31 - hw, 32 + hw, yy, GRY)
+        if yy >= y + 26:
+            px(img, 31, yy, DK_L)
+    hline(img, 26, 37, y + 24, RED)
+    hline(img, 26, 37, y + 25, (142, 46, 32, 255))
+
+    # Dramatic dark cape lined with EMERALD GREEN & gold tassels
+    for yy in range(y + 15, min(69, y + 42)):
+        t = (yy - (y + 15)) / 27.0
+        wx = 8 + int(t * 9)
+        hline(img, 31 - wx, 26, yy, DK_B)
+        hline(img, 37, 32 + wx, yy, DK_B)
+        if yy > y + 32:
+            hline(img, 31 - wx + 2, 27, yy, GR_B)
+            hline(img, 36, 32 + wx - 2, yy, GR_B)
+        if yy % 6 == 0:
+            px(img, 31 - wx + 3, yy, GOLD_B)
+            px(img, 32 + wx - 3, yy, GOLD_B)
+    # Clasped white ruffled cuffs & hands
+    rect(img, 28, y + 27, 35, y + 29, WHITE)
+    ellipse(img, 31.5, y + 30, 2.5, 1.8, SKIN_L)
+
+    # Head with THICK JET-BLACK BOWL-CUT BANGS completely covering eyes!
+    ellipse(img, 31.5, y + 10.0, 5.8, 5.2, SKIN_L)
+    rect(img, 24, y + 3, 39, y + 9, DK_S)
+    hline(img, 25, 38, y + 4, DK_L)
+    hline(img, 26, 37, y + 9, DK_B)
+    # Tiny quiet mouth below bangs
+    hline(img, 31, 32, y + 13, MOUTH)
+
+    # Deep forest-green cone hat with curved GOLD HALO at top & gold crown base!
+    for dy in range(0, 14):
+        yy = y - 11 + dy
+        hw = 1 + int((dy / 13.0) * 6.0)
+        for x in range(31 - hw, 32 + hw + 1):
+            px(img, x, yy, GR_L if x < 31 else (GR_B if x < 34 else GR_S))
+    hline(img, 25, 38, y + 2, GOLD_B)
+    px(img, 31, y + 1, GOLD_L)
+    # Gold halo arch at tip
+    hline(img, 29, 34, y - 12, GOLD_L)
+    px(img, 28, y - 11, GOLD_B); px(img, 35, y - 11, GOLD_B)
+
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 51, y + 18, GR_L, GOLD_L, 3)
+    elif magic == 2:
+        sparkle(img, 52, y + 14, GR_L, GOLD_L, 4)
+        sparkle(img, 12, y + 16, GR_L, GOLD_L, 3)
+    if sleep:
+        draw_zzz(img, 46, y - 2, GR_L)
+    return img
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 10. NOLNOA (NEW — older craftsman master, glasses, white beard, brown mantle, olive cloak, grey apron)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_nolnoa(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 16 + bob
+    OL_L, OL_B, OL_S = (162, 182, 92, 255), (132, 152, 68, 255), (92, 110, 44, 255)
+    BR_L, BR_B, BR_S = (158, 118, 76, 255), (124, 88, 54, 255), (86, 58, 36, 255)
+    APR = (186, 180, 168, 255)
+    WHT_B = (228, 224, 218, 255)
+
+    # Striped socks & cream cuffed boots
+    if not sleep:
+        rect(img, 25, 62 + ll, 29, 69 + ll, BR_S)
+        rect(img, 34, 62 + lr, 38, 69 + lr, BR_S)
+        rect(img, 25, 69 + ll, 29, 72 + ll, GOLD_B)
+        rect(img, 34, 69 + lr, 38, 72 + lr, GOLD_B)
+        rect(img, 24, 72 + ll, 30, 76 + ll, APR)
+        rect(img, 33, 72 + lr, 39, 76 + lr, APR)
+    else:
+        rect(img, 24, 73, 39, 77, APR)
+
+    # Grey craftsman apron & olive jagged-hem cloak
+    for yy in range(y + 18, min(65, y + 48)):
+        t = (yy - (y + 18)) / 30.0
+        wx = 10 + int(t * 7)
+        hline(img, 31 - wx, 32 + wx, yy, OL_B)
+        px(img, 31 - wx, yy, OL_L)
+        px(img, 32 + wx, yy, OL_S)
+        if yy >= y + 25:
+            hline(img, 25, 38, yy, APR)
+    # Warm brown leather shoulder mantle + twin gold triangle clasps
+    for yy in range(y + 17, y + 26):
+        hw = 7 + (yy - (y + 17))
+        hline(img, 31 - hw, 32 + hw, yy, BR_B)
+        px(img, 31 - hw, yy, BR_L)
+    rect(img, 28, y + 20, 30, y + 22, GOLD_B)
+    rect(img, 33, y + 20, 35, y + 22, GOLD_B)
+    # Hands folded at waist
+    ellipse(img, 29, y + 36, 2.0, 1.8, SKIN_B)
+    ellipse(img, 34, y + 36, 2.0, 1.8, SKIN_B)
+
+    # Kindly older face, round glasses & WHITE BEARD!
+    rect(img, 27, y + 6, 36, y + 14, SKIN_B)
+    hline(img, 27, 36, y + 14, WHT_B)
+    ellipse(img, 31.5, y + 15.2, 5.2, 3.0, WHT_B)
+    ellipse(img, 31.5, y + 14.5, 4.0, 2.0, WHITE)
+    # Glasses
+    hline(img, 28, 30, y + 9, INK_SOFT); px(img, 29, y + 10, INK)
+    hline(img, 33, 35, y + 9, INK_SOFT); px(img, 34, y + 10, INK)
+    px(img, 31, y + 10, INK_SOFT); px(img, 32, y + 10, INK_SOFT)
+
+    # Olive-green cone hat w/ cream band & tuft
+    for dy in range(0, 16):
+        yy = y - 10 + dy
+        hw = 1 + int((dy / 15.0) * 6.2)
+        for x in range(31 - hw, 32 + hw + 1):
+            if dy >= 11:
+                px(img, x, yy, CREAM_L if x < 33 else CREAM_B)
+            else:
+                px(img, x, yy, OL_L if x < 31 else OL_B)
+    px(img, 31, y - 11, OL_S); px(img, 32, y - 12, OL_S)
+
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 53, y + 26, GOLD_B, GOLD_L, 3)
+    elif magic == 2:
+        sparkle(img, 54, y + 22, GOLD_B, GOLD_L, 4)
+        sparkle(img, 10, y + 26, GOLD_B, GOLD_L, 3)
+    if sleep:
+        draw_zzz(img, 48, y - 2, GOLD_L)
+    return img
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 11. ALAIRA (NEW — tall brown-skinned woman, winged auburn hair, feather hat, gold cape, blue boots)
+# ─────────────────────────────────────────────────────────────────────────────
+def draw_alaira(fname):
+    img = canvas()
+    bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
+    y = 14 + bob
+    AUB_L, AUB_B, AUB_S = (212, 108, 72, 255), (176, 72, 46, 255), (128, 48, 30, 255)
+    GLD_L, GLD_B = (248, 212, 92, 255), (218, 152, 48, 255)
+    BLU_L, BLU_B, BLU_S = (108, 178, 218, 255), (68, 136, 182, 255), (42, 94, 136, 255)
+    GRY = (162, 152, 140, 255)
+    BLK = (32, 30, 38, 255)
+
+    # Tall black leggings & cerulean BLUE cuffed boots w/ red tassels!
+    if not sleep:
+        rect(img, 26, 52, 28, 66 + ll, BLK)
+        rect(img, 35, 52, 37, 66 + lr, BLK)
+        rect(img, 24, 65 + ll, 29, 76 + ll, BLU_B)
+        vline(img, 24, 65 + ll, 75 + ll, BLU_L)
+        px(img, 26, 70 + ll, (196, 68, 52, 255))
+        rect(img, 34, 65 + lr, 39, 76 + lr, BLU_B)
+        vline(img, 39, 65 + lr, 75 + lr, BLU_S)
+        px(img, 37, 70 + lr, (196, 68, 52, 255))
+    else:
+        rect(img, 24, 73, 39, 77, BLU_B)
+
+    # Long sweeping ivory cloak lined inside with vibrant GOLDEN-YELLOW gradient!
+    for yy in range(y + 19, min(64, y + 49)):
+        t = (yy - (y + 19)) / 30.0
+        wx = 10 + int(t * 9)
+        hline(img, 31 - wx, 26, yy, CREAM_B if yy < y + 36 else GLD_B)
+        hline(img, 37, 32 + wx, yy, GLD_L if yy > y + 34 else CREAM_B)
+        px(img, 31 - wx, yy, CREAM_L)
+        px(img, 32 + wx, yy, GLD_B)
+
+    # Cross-wrapped cream vest tunic w/ gold stripes & black shoulder capelet
+    rect(img, 26, y + 20, 37, y + 33, CREAM_L)
+    hline(img, 27, 36, y + 23, GOLD_B)
+    hline(img, 27, 36, y + 26, GOLD_L)
+    hline(img, 22, 41, y + 19, BLK)
+    hline(img, 21, 42, y + 20, BLK)
+    hline(img, 21, 42, y + 21, GOLD_B)
+    # Cross-sash hanging front tails
+    rect(img, 26, y + 32, 29, y + 44, CREAM_L)
+    rect(img, 34, y + 32, 37, y + 44, CREAM_L)
+    # Outstretched warm brown hands
+    ellipse(img, 18, y + 36 + al, 1.8, 1.8, BROWN_SKIN_B)
+    ellipse(img, 45, y + 36 + ar, 1.8, 1.8, BROWN_SKIN_B)
+
+    # Neck & warm brown face w/ confident bright smile & gold earrings
+    rect(img, 30, y + 15, 33, y + 19, BROWN_SKIN_S)
+    ellipse(img, 31.5, y + 10.5, 5.8, 5.2, BROWN_SKIN_B)
+    ellipse(img, 29.8, y + 9.5, 2.8, 2.6, BROWN_SKIN_L)
+    px(img, 25, y + 12, GOLD_L); px(img, 38, y + 12, GOLD_L)
+    # Winged auburn hair flaring like sharp ears on BOTH sides!
+    line(img, 26, y + 8, 20, y + 4, AUB_B)
+    ellipse(img, 23, y + 6, 3.6, 2.6, AUB_B)
+    px(img, 21, y + 4, AUB_L)
+    line(img, 37, y + 8, 43, y + 4, AUB_B)
+    ellipse(img, 40, y + 6, 3.6, 2.6, AUB_B)
+    px(img, 42, y + 4, AUB_L)
+    # Eyes & bright smile
+    draw_small_eye(img, 27, y + 9, INK, sleep=sleep)
+    draw_small_eye(img, 34, y + 9, INK, sleep=sleep)
+    hline(img, 30, 33, y + 13, WHITE)
+
+    # Grey-brown cone hat w/ pale BLUE feather plume on right side!
+    for dy in range(0, 15):
+        yy = y - 10 + dy
+        hw = 1 + int((dy / 14.0) * 6.0)
+        for x in range(31 - hw, 32 + hw + 1):
+            px(img, x, yy, GRY if x < 33 else (128, 118, 108, 255))
+    hline(img, 25, 38, y + 4, BLK)
+    # Pale blue feather
+    line(img, 35, y + 1, 38, y - 6, BLU_L)
+    px(img, 37, y - 4, WHITE)
+
+    img = outline(img)
+    if magic == 1:
+        sparkle(img, 54, y + 26, GLD_B, GLD_L, 3)
+    elif magic == 2:
+        sparkle(img, 54, y + 22, GLD_B, GLD_L, 4)
+        sparkle(img, 9, y + 26, GLD_B, GLD_L, 3)
+    if sleep:
+        draw_zzz(img, 48, y - 2, GLD_L)
+    return img
+
+
+CHARACTER_META = [
+    {"id": "coco", "name": "Coco", "season": "Summer · Wind", "color": "#6EA8C4", "speed": 58, "quote": "Magic exists to bring wonder!", "fn": draw_coco},
+    {"id": "qifrey", "name": "Qifrey", "season": "Moon · Water", "color": "#CBD5E1", "speed": 42, "quote": "Never stop questioning your art.", "fn": draw_qifrey},
+    {"id": "brushbuddy", "name": "Brushbuddy", "season": "Mascot · Fudemushi", "color": "#E6DEC8", "speed": 72, "quote": "Squeak! ~", "fn": draw_brushbuddy},
+    {"id": "agott", "name": "Agott", "season": "Autumn · Bestial", "color": "#8B5CF6", "speed": 52, "quote": "Draw the circle with precision.", "fn": draw_agott},
+    {"id": "tetia", "name": "Tetia", "season": "Spring · Sand", "color": "#E49A8E", "speed": 64, "quote": "Let's make everyone smile today!", "fn": draw_tetia},
+    {"id": "richeh", "name": "Richeh", "season": "Winter · Crystal", "color": "#9CC0D8", "speed": 46, "quote": "...I'll do it my own way.", "fn": draw_richeh},
+    {"id": "olruggio", "name": "Olruggio", "season": "Sun · Fire", "color": "#3C78C4", "speed": 40, "quote": "Finish your work, then sleep.", "fn": draw_olruggio},
+    {"id": "tartah", "name": "Tartah", "season": "Shop · Apprentice", "color": "#8EA648", "speed": 54, "quote": "Let's find the right ink for it!", "fn": draw_tartah},
+    {"id": "euini", "name": "Euini", "season": "Apprentice · Quiet", "color": "#3A7E56", "speed": 44, "quote": "...I'll try my best.", "fn": draw_euini},
+    {"id": "nolnoa", "name": "Nolnoa", "season": "Master · Craftsman", "color": "#A48E4C", "speed": 36, "quote": "Take care of your tools.", "fn": draw_nolnoa},
+    {"id": "alaira", "name": "Alaira", "season": "Witch · Sunlit Cape", "color": "#E6B238", "speed": 50, "quote": "Leave it to me!", "fn": draw_alaira},
 ]
 
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Clean old idle files
+    for old in OUT_DIR.glob("*.png"):
+        old.unlink()
+
     master = Image.new("RGBA", (FRAME_W * len(FRAMES), FRAME_H * len(CHARACTER_META)), CLEAR)
-    atlas = {
-        "frameWidth": FRAME_W,
-        "frameHeight": FRAME_H,
-        "frames": FRAMES,
-        "characters": [],
-    }
+    atlas = {"frameWidth": FRAME_W, "frameHeight": FRAME_H, "frames": FRAMES, "characters": []}
 
     for row_idx, meta in enumerate(CHARACTER_META):
         cid = meta["id"]
         sheet = Image.new("RGBA", (FRAME_W * len(FRAMES), FRAME_H), CLEAR)
         for col_idx, fname in enumerate(FRAMES):
-            if cid in ("coco", "agott", "tetia", "richeh"):
-                frame = build_apprentice_frame(meta, fname)
-            elif cid == "qifrey":
-                frame = build_qifrey_frame(fname)
-            elif cid == "olruggio":
-                frame = build_olruggio_frame(fname)
-            else:
-                frame = build_brushbuddy_frame(fname)
+            frame = meta["fn"](fname)
             sheet.paste(frame, (col_idx * FRAME_W, 0))
             master.paste(frame, (col_idx * FRAME_W, row_idx * FRAME_H))
             if fname == "idle_0":
                 frame.save(OUT_DIR / f"{cid}_idle.png")
-
         sheet.save(OUT_DIR / f"{cid}.png")
         atlas["characters"].append({
             "id": cid,
             "name": meta["name"],
-            "role": meta["role"],
             "season": meta["season"],
             "color": meta["color"],
+            "speed": meta["speed"],
             "quote": meta["quote"],
             "sheet": f"sprites/{cid}.png",
             "idle": f"sprites/{cid}_idle.png",
@@ -1073,40 +1122,37 @@ def main():
     with open(OUT_DIR / "atlas.json", "w", encoding="utf-8") as f:
         json.dump(atlas, f, indent=2)
 
-    # Create a crisp 2x showcase sheet + a huge 4x face/portrait lineup!
+    # Full 2x showcase sheet
     scale = 2
     pad = 12
-    label_w = 140
+    label_w = 136
     pw = label_w + master.width * scale + pad * 2
     ph = master.height * scale + pad * 2 + 28
     preview = Image.new("RGBA", (pw, ph), (26, 23, 34, 255))
     draw = ImageDraw.Draw(preview)
-
     col_labels = ["idle 0", "idle 1", "walk 0", "walk 1", "walk 2", "walk 3", "magic 0", "magic 1", "sleep"]
     for i, lbl in enumerate(col_labels):
         draw.text((label_w + pad + i * FRAME_W * scale + 38, 10), lbl, fill=(212, 200, 176, 255))
-
     for row_idx, meta in enumerate(CHARACTER_META):
         y = 28 + pad + row_idx * FRAME_H * scale
         bg = (34, 30, 44, 255) if row_idx % 2 == 0 else (42, 37, 54, 255)
         draw.rectangle([pad, y, pw - pad, y + FRAME_H * scale - 2], fill=bg)
-        draw.text((pad + 12, y + 48), meta["name"], fill=(248, 242, 228, 255))
-        draw.text((pad + 12, y + 66), meta["season"], fill=(176, 166, 148, 255))
-
+        draw.text((pad + 10, y + 60), meta["name"], fill=(248, 242, 228, 255))
+        draw.text((pad + 10, y + 78), meta["season"], fill=(176, 166, 148, 255))
     scaled = master.resize((master.width * scale, master.height * scale), Image.Resampling.NEAREST)
     preview.alpha_composite(scaled, (label_w + pad, 28 + pad))
     preview.save(OUT_DIR / "preview_4x.png")
 
-    # Also build a crisp 4x close-up lineup of idle_0 for inspecting faces!
-    lineup = Image.new("RGBA", (FRAME_W * 3 * len(CHARACTER_META) + 40, FRAME_H * 3 + 52), (26, 23, 34, 255))
+    # Crisp 3x side-by-side lineup matching the exact order of the reference sheet!
+    lineup = Image.new("RGBA", (FRAME_W * 3 * len(CHARACTER_META) + 32, FRAME_H * 3 + 52), (248, 244, 236, 255))
     ld = ImageDraw.Draw(lineup)
     for i, meta in enumerate(CHARACTER_META):
         f = master.crop((0, i * FRAME_H, FRAME_W, (i + 1) * FRAME_H)).resize((FRAME_W * 3, FRAME_H * 3), Image.Resampling.NEAREST)
-        x = 20 + i * FRAME_W * 3
+        x = 16 + i * FRAME_W * 3
         lineup.alpha_composite(f, (x, 12))
-        ld.text((x + 68, FRAME_H * 3 + 22), meta["name"].split()[0], fill=(244, 238, 224, 255))
+        ld.text((x + 68, FRAME_H * 3 + 22), meta["name"], fill=(38, 32, 44, 255))
     lineup.save(OUT_DIR / "lineup_closeup.png")
-    print(f"Generated high-detail 64x64 spritesheets in {OUT_DIR}")
+    print(f"Generated ALL {len(CHARACTER_META)} reference-accurate 64x80 spritesheets in {OUT_DIR}")
 
 
 if __name__ == "__main__":
