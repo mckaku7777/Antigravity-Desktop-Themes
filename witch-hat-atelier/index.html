@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Witch Hat Atelier — Antigravity Desktop Theme</title>
+  <title>Witch Hat Atelier v2.3 — Antigravity Desktop Theme</title>
   <link rel="stylesheet" href="styles/theme.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,68 +47,32 @@
       background: var(--wha-surface-elevated);
       color: var(--wha-fg);
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.1s ease, border-color 0.2s ease;
     }
     button:hover { border-color: var(--wha-gold); transform: translateY(-1px); }
-    button.primary {
-      background: var(--wha-gold);
-      color: #1A1726;
-      border-color: var(--wha-gold);
-    }
-    #stage-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 440px;
-      width: 100%;
-      overflow: hidden;
-    }
-    canvas#atelier {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-      image-rendering: pixelated;
-    }
+    button.primary { background: var(--wha-gold); color: #1A1726; border-color: var(--wha-gold); }
+    #stage-wrap { position: relative; flex: 1; min-height: 460px; width: 100%; overflow: hidden; }
+    canvas#atelier { display: block; width: 100%; height: 100%; cursor: grab; image-rendering: pixelated; }
     canvas#atelier:active { cursor: grabbing; }
     .hint {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      font-size: 12px;
-      color: var(--wha-muted);
+      position: absolute; top: 12px; left: 14px; font-size: 12px; color: var(--wha-muted);
       background: color-mix(in srgb, var(--wha-surface) 82%, transparent);
-      border: 1px solid var(--wha-border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      backdrop-filter: blur(6px);
-      pointer-events: none;
+      border: 1px solid var(--wha-border); padding: 5px 10px; border-radius: 999px;
+      backdrop-filter: blur(6px); pointer-events: none;
     }
     footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
-      background: var(--wha-surface);
-      border-top: 1px solid var(--wha-border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; padding: 10px 14px; background: var(--wha-surface); border-top: 1px solid var(--wha-border);
     }
     .roster-card {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--wha-border);
-      background: var(--wha-surface-elevated);
-      color: var(--wha-fg);
-      cursor: pointer;
-      font-size: 12px;
+      display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 10px;
+      border: 1px solid var(--wha-border); background: var(--wha-surface-elevated);
+      color: var(--wha-fg); cursor: pointer; font-size: 11px;
       transition: border-color 0.15s ease, transform 0.12s ease;
     }
     .roster-card:hover { border-color: var(--wha-gold); transform: translateY(-2px); }
     .roster-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
-    .roster-sub { font-size: 11px; color: var(--wha-muted); }
+    .roster-sub { font-size: 10px; color: var(--wha-muted); }
   </style>
 </head>
 <body>
@@ -117,11 +81,12 @@
       <span class="brand-dot"></span>
       <div>
         <h1>Witch Hat Atelier</h1>
-        <span>Pixel Desktop Theme · Qifrey's Atelier</span>
+        <span>v2.3 · 11 Characters · 10 Casting Seals · Pair Banter</span>
       </div>
     </div>
     <div class="controls">
       <button id="btn-cast" class="primary">✦ Cast All</button>
+      <button id="btn-chat">💬 Chat Pair</button>
       <button id="btn-nap">☾ Nap Time</button>
       <button id="btn-scale">Scale: 2×</button>
       <button id="btn-theme">☀ Parchment</button>
@@ -130,30 +95,45 @@
 
   <main id="stage-wrap">
     <canvas id="atelier"></canvas>
-    <div class="hint">Click a character to cast magic · Drag to move around the Atelier</div>
+    <div class="hint">Click to cast/hop · Drag to move · Characters chat automatically when close!</div>
   </main>
 
   <footer id="roster"></footer>
 
   <script>
     const CHARACTERS = [
-      { id: "coco", name: "Coco", season: "Summer · Wind", color: "#6EA8C4", row: 0, speed: 58, quote: "Magic exists to bring wonder!" },
-      { id: "qifrey", name: "Qifrey", season: "Moon · Water", color: "#CBD5E1", row: 1, speed: 42, quote: "Never stop questioning your art." },
-      { id: "brushbuddy", name: "Brushbuddy", season: "Mascot · Fudemushi", color: "#E6DEC8", row: 2, speed: 72, quote: "Squeak! ~" },
-      { id: "agott", name: "Agott", season: "Autumn · Bestial", color: "#8B5CF6", row: 3, speed: 52, quote: "Draw the circle with precision." },
-      { id: "tetia", name: "Tetia", season: "Spring · Sand", color: "#E49A8E", row: 4, speed: 64, quote: "Let's make everyone smile today!" },
-      { id: "richeh", name: "Richeh", season: "Winter · Crystal", color: "#9CC0D8", row: 5, speed: 46, quote: "...I'll do it my own way." },
-      { id: "olruggio", name: "Olruggio", season: "Sun · Fire", color: "#3C78C4", row: 6, speed: 40, quote: "Finish your work, then sleep." },
-      { id: "tartah", name: "Tartah", season: "Shop · Apprentice", color: "#8EA648", row: 7, speed: 54, quote: "Let's find the right ink for it!" },
-      { id: "euini", name: "Euini", season: "Apprentice · Quiet", color: "#3A7E56", row: 8, speed: 44, quote: "...I'll try my best." },
-      { id: "nolnoa", name: "Nolnoa", season: "Master · Craftsman", color: "#A48E4C", row: 9, speed: 36, quote: "Take care of your tools." },
-      { id: "alaira", name: "Alaira", season: "Witch · Sunlit Cape", color: "#E6B238", row: 10, speed: 50, quote: "Leave it to me!" },
+      { id: "coco",       name: "Coco",       season: "Straight-line · Wind", hasMagic: true,  fx: "wind",    color: "#6EA8C4", row: 0,  speed: 58, napChance: 0.08, quote: "Magic exists to bring wonder!" },
+      { id: "qifrey",     name: "Qifrey",     season: "Water · Waves",        hasMagic: true,  fx: "water",   color: "#CBD5E1", row: 1,  speed: 42, napChance: 0.08, quote: "Never stop questioning your art." },
+      { id: "brushbuddy", name: "Brushbuddy", season: "Pet · No Magic",       hasMagic: false, fx: "pet",     color: "#E8DEC8", row: 2,  speed: 74, napChance: 0.16, quote: "Squeak! *sniffs ink* ♪" },
+      { id: "agott",      name: "Agott",      season: "Earth · Precision",    hasMagic: true,  fx: "earth",   color: "#8B5CF6", row: 3,  speed: 52, napChance: 0.06, quote: "Draw the circle with precision." },
+      { id: "tetia",      name: "Tetia",      season: "Sand · Spring Bloom",  hasMagic: true,  fx: "petal",   color: "#E49A8E", row: 4,  speed: 64, napChance: 0.08, quote: "Let's make everyone smile today!" },
+      { id: "richeh",     name: "Richeh",     season: "Crystal · Mini Seals", hasMagic: true,  fx: "crystal", color: "#9CC0D8", row: 5,  speed: 46, napChance: 0.12, quote: "...I'll do it my own way." },
+      { id: "olruggio",   name: "Olruggio",   season: "Fire · Watchful Eye",  hasMagic: true,  fx: "fire",    color: "#F08434", row: 6,  speed: 40, napChance: 0.28, quote: "Finish your work, then sleep." },
+      { id: "tartah",     name: "Tartah",     season: "Light · Glowstones",   hasMagic: true,  fx: "glow",    color: "#A2C052", row: 7,  speed: 54, napChance: 0.08, quote: "I carved a new pen for you!" },
+      { id: "euini",      name: "Euini",      season: "Aeriform · Wards",     hasMagic: true,  fx: "ward",    color: "#4AA872", row: 8,  speed: 44, napChance: 0.10, quote: "...I'll try my best." },
+      { id: "nolnoa",     name: "Nolnoa",     season: "Craft · Lockwax",      hasMagic: true,  fx: "brass",   color: "#D0AC52", row: 9,  speed: 36, napChance: 0.12, quote: "Take care of your tools." },
+      { id: "alaira",     name: "Alaira",     season: "Gale · Wind Wall",     hasMagic: true,  fx: "gale",    color: "#F4BA38", row: 10, speed: 50, napChance: 0.07, quote: "Leave it to me!" },
+    ];
+
+    const PAIR_BANTER = [
+      ["coco", "agott",      "Look how straight my line is!",    "Hmph... not terrible, I suppose."],
+      ["qifrey", "olruggio", "You need some sleep, Olly.",       "Says the guy awake at 3 AM."],
+      ["richeh", "brushbuddy","Want to smell the magic ink?",    "Squeak! ♪"],
+      ["tetia", "coco",      "You're doing amazing, Coco!",      "Thanks, Tetia! I'll keep trying!"],
+      ["nolnoa", "tartah",   "Keep your pen nib clean, Tartah.", "Right! Carving a new one now!"],
+      ["alaira", "euini",    "Stand tall, Euini. I've got you.", "Thank you, Master Alaira..."],
+      ["alaira", "qifrey",   "Still hiding secrets, Qifrey?",    "Only what keeps them safe."],
+      ["richeh", "euini",    "...You don't have to be scared.",  "...Thank you, Richeh."],
+      ["coco", "tartah",     "Feels just like a tailor's stone!","I shaped it specially for you!"],
+      ["olruggio", "brushbuddy","Off my cloak, fuzzball...",     "Squeak! ♥"],
     ];
 
     const FRAME_W = 64, FRAME_H = 80;
+    const SPELL_W = 64, SPELL_H = 64;
     let displayScale = 2;
     let isDay = false;
     let allSleeping = false;
+    let chatCooldown = 4.0;
 
     const stage = document.getElementById("atelier");
     const wrap = document.getElementById("stage-wrap");
@@ -161,16 +141,14 @@
 
     const sheetImg = new Image();
     sheetImg.src = "sprites/master_sheet.png";
-
     const spellImg = new Image();
     spellImg.src = "sprites/spells/master_spells.png";
-    const SPELL_W = 64, SPELL_H = 64;
 
     let width = 960, height = 460;
     function resize() {
       const r = wrap.getBoundingClientRect();
       width = Math.max(320, Math.floor(r.width));
-      height = Math.max(360, Math.floor(r.height));
+      height = Math.max(380, Math.floor(r.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       stage.width = width * dpr;
       stage.height = height * dpr;
@@ -180,101 +158,124 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Background stars & drifting dust motes
     const stars = Array.from({ length: 55 }, () => ({
       x: Math.random(), y: Math.random() * 0.72,
-      r: Math.random() * 1.4 + 0.5,
-      twinkle: Math.random() * Math.PI * 2,
+      r: Math.random() * 1.4 + 0.5, twinkle: Math.random() * Math.PI * 2,
     }));
-
     const particles = [];
     const rings = [];
+    const emotes = [];
 
-    function floorY() { return height - 54; }
+    function floorY() { return height - 52; }
 
-    // Create roaming actors
     const actors = CHARACTERS.map((c, i) => ({
       ...c,
-      x: 90 + (i / (CHARACTERS.length - 1)) * Math.max(240, width - 180),
+      x: 70 + (i / (CHARACTERS.length - 1)) * Math.max(280, width - 140),
       y: floorY(),
-      vx: 0,
-      vy: 0,
+      vx: 0, vy: 0,
       facing: i % 2 === 0 ? 1 : -1,
       state: "walk",
       timer: 1.5 + Math.random() * 3.5,
       animTime: Math.random() * 10,
-      bubble: "",
-      bubbleTimer: 0,
-      dragging: false,
-      dragOffsetX: 0,
-      dragOffsetY: 0,
+      bubble: "", bubbleTimer: 0, bubbleDelay: 0,
+      dragging: false, dragOffsetX: 0, dragOffsetY: 0,
+      hopVel: 0,
     }));
 
-    function spawnMagic(actor, big = false) {
-      rings.push({ x: actor.x, y: floorY() - 52, row: actor.row, age: 0, maxAge: big ? 1.55 : 1.15, scale: big ? 2.1 : 1.55, color: actor.color });
-      const count = big ? 14 : 8;
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
-        const spd = (big ? 45 : 28) + Math.random() * 35;
-        particles.push({
-          x: actor.x,
-          y: actor.y - 16 * displayScale * 0.65,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd - 36,
-          color: actor.color,
-          life: 0.8 + Math.random() * 0.6,
-          maxLife: 1.4,
-          size: Math.random() > 0.5 ? 4 : 3,
-        });
+    function actorById(id) { return actors.find((a) => a.id === id); }
+
+    function spawnEmote(actor, symbol, color) {
+      emotes.push({ x: actor.x, y: actor.y - FRAME_H * displayScale + 6, text: symbol, color: color || actor.color, life: 1.3, maxLife: 1.3 });
+    }
+
+    function spawnElementFX(actor, big = false) {
+      const n = big ? 16 : 9;
+      const baseX = actor.x;
+      const baseY = actor.y - FRAME_H * displayScale * 0.48;
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.35;
+        let vx = Math.cos(a) * (24 + Math.random() * 32);
+        let vy = Math.sin(a) * (24 + Math.random() * 28) - 26;
+        let grav = 45, size = 4, shape = "sq", color = actor.color;
+
+        if (actor.fx === "wind" || actor.fx === "gale") { vx = (Math.random() > 0.5 ? 1 : -1) * (55 + Math.random() * 45); vy = -12 + Math.random() * 16; grav = 0; shape = "streak"; color = actor.fx === "gale" ? "#FDE68A" : "#D6F8FF"; }
+        else if (actor.fx === "water") { grav = 120; vy = -58 - Math.random() * 36; color = "#7DD3FC"; shape = "drop"; }
+        else if (actor.fx === "earth") { grav = 150; vy = -50 - Math.random() * 35; color = i % 2 ? "#A78BFA" : "#C4B5FD"; size = 5; }
+        else if (actor.fx === "petal") { grav = 16; vy = -38 - Math.random() * 22; vx *= 0.65; color = i % 2 ? "#FBCFE8" : "#FDE68A"; }
+        else if (actor.fx === "crystal") { grav = 22; vy = -44 - Math.random() * 24; color = "#E0F2FE"; shape = "diamond"; }
+        else if (actor.fx === "fire") { grav = -35; vy = -32 - Math.random() * 38; vx *= 0.45; color = i % 2 ? "#FB923C" : "#FEF08A"; }
+        else if (actor.fx === "glow") { grav = -14; vy = -22 - Math.random() * 18; vx *= 0.35; color = "#FEF9C3"; size = 5; shape = "orb"; }
+        else if (actor.fx === "ward") { grav = -8; vy = -16 - Math.random() * 14; color = "#6EE7B7"; shape = "diamond"; }
+        else if (actor.fx === "brass") { grav = 38; vy = -40 - Math.random() * 22; color = "#FDE047"; size = 3; }
+
+        particles.push({ x: baseX + (Math.random() - 0.5) * 24, y: baseY + (Math.random() - 0.5) * 18, vx, vy, grav, size, shape, color, life: 0.9 + Math.random() * 0.6, maxLife: 1.5 });
       }
     }
 
-    function triggerCast(actor, sayQuote = true) {
+    function triggerAction(actor, sayQuote = true) {
+      if (!actor.hasMagic) {
+        // Brushbuddy NEVER casts a magic circle — he wiggles, hops & sniffs ink!
+        actor.state = "idle";
+        actor.timer = 1.6;
+        actor.hopVel = -240;
+        if (sayQuote) { actor.bubble = actor.quote; actor.bubbleTimer = 2.6; }
+        spawnEmote(actor, Math.random() < 0.5 ? "♪" : "♥", "#F4D37A");
+        return;
+      }
       actor.state = "magic";
-      actor.timer = 1.6;
+      actor.timer = 1.7;
       actor.vx = 0;
-      if (sayQuote) {
-        actor.bubble = actor.quote;
-        actor.bubbleTimer = 3.2;
-      }
-      spawnMagic(actor, true);
+      if (sayQuote) { actor.bubble = actor.quote; actor.bubbleTimer = 3.0; }
+      const scale = actor.id === "richeh" ? 1.55 : 2.05; // Richeh casts smaller miniature seals!
+      rings.push({ x: actor.x, y: floorY() - 56, row: actor.row, age: 0, maxAge: 1.6, scale, color: actor.color });
+      spawnElementFX(actor, true);
     }
 
-    // Build footer roster buttons
+    function triggerPairChat(force = false) {
+      const candidates = PAIR_BANTER.filter(([idA, idB]) => {
+        const a = actorById(idA), b = actorById(idB);
+        return a && b && !a.dragging && !b.dragging && a.state !== "magic" && b.state !== "magic";
+      });
+      if (!candidates.length) return;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      const a = actorById(pick[0]), b = actorById(pick[1]);
+      if (force && Math.abs(a.x - b.x) > 160) {
+        const mid = Math.max(90, Math.min(width - 90, (a.x + b.x) / 2));
+        a.x = mid - 44; b.x = mid + 44;
+      }
+      allSleeping = false; updateNapBtn();
+      a.state = "chat"; b.state = "chat";
+      a.timer = 4.2; b.timer = 4.2;
+      a.facing = b.x >= a.x ? 1 : -1;
+      b.facing = a.x >= b.x ? 1 : -1;
+      a.bubble = pick[2]; a.bubbleDelay = 0; a.bubbleTimer = 3.0;
+      b.bubble = pick[3]; b.bubbleDelay = 1.4; b.bubbleTimer = 2.8;
+      spawnEmote(a, "💬", a.color);
+      setTimeout(() => spawnEmote(b, b.id === "brushbuddy" ? "♥" : "♪", b.color), 1200);
+      chatCooldown = 7.5 + Math.random() * 5;
+    }
+
+    // Footer roster
     const roster = document.getElementById("roster");
     CHARACTERS.forEach((c, idx) => {
       const btn = document.createElement("button");
       btn.className = "roster-card";
       btn.innerHTML = `<span class="roster-dot" style="background:${c.color}"></span><div><strong>${c.name}</strong><div class="roster-sub">${c.season}</div></div>`;
-      btn.onclick = () => {
-        allSleeping = false;
-        updateNapBtn();
-        triggerCast(actors[idx], true);
-      };
+      btn.onclick = () => { allSleeping = false; updateNapBtn(); triggerAction(actors[idx], true); };
       roster.appendChild(btn);
     });
 
-    // Pointer interaction (click to cast, drag to move)
-    let activeDrag = null;
-    let dragMoved = false;
-    function getPos(e) {
-      const r = stage.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
-    }
+    // Pointer interaction
+    let activeDrag = null, dragMoved = false;
+    const getPos = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     stage.addEventListener("pointerdown", (e) => {
-      const p = getPos(e);
-      const half = (FRAME_W * displayScale) / 2;
-      const h = FRAME_H * displayScale;
+      const p = getPos(e), half = (FRAME_W * displayScale) / 2, h = FRAME_H * displayScale;
       for (let i = actors.length - 1; i >= 0; i--) {
         const a = actors[i];
         if (Math.abs(p.x - a.x) <= half && p.y <= a.y + 8 && p.y >= a.y - h) {
-          activeDrag = a;
-          dragMoved = false;
-          a.dragging = true;
-          a.dragOffsetX = p.x - a.x;
-          a.dragOffsetY = p.y - a.y;
-          stage.setPointerCapture(e.pointerId);
-          return;
+          activeDrag = a; dragMoved = false; a.dragging = true;
+          a.dragOffsetX = p.x - a.x; a.dragOffsetY = p.y - a.y;
+          stage.setPointerCapture(e.pointerId); return;
         }
       }
     });
@@ -287,40 +288,24 @@
     });
     stage.addEventListener("pointerup", () => {
       if (!activeDrag) return;
-      const a = activeDrag;
-      a.dragging = false;
-      activeDrag = null;
-      if (!dragMoved) {
-        allSleeping = false;
-        updateNapBtn();
-        triggerCast(a, true);
-      }
+      const a = activeDrag; a.dragging = false; activeDrag = null;
+      if (!dragMoved) { allSleeping = false; updateNapBtn(); triggerAction(a, true); }
     });
 
-    // Toolbar controls
     document.getElementById("btn-cast").onclick = () => {
-      allSleeping = false;
-      updateNapBtn();
-      actors.forEach((a) => triggerCast(a, false));
+      allSleeping = false; updateNapBtn();
+      actors.forEach((a) => triggerAction(a, false));
     };
+    document.getElementById("btn-chat").onclick = () => triggerPairChat(true);
     const napBtn = document.getElementById("btn-nap");
-    function updateNapBtn() {
-      napBtn.textContent = allSleeping ? "☀ Wake Up" : "☾ Nap Time";
-    }
+    function updateNapBtn() { napBtn.textContent = allSleeping ? "☀ Wake Up" : "☾ Nap Time"; }
     napBtn.onclick = () => {
       allSleeping = !allSleeping;
-      actors.forEach((a) => {
-        a.state = allSleeping ? "sleep" : "walk";
-        a.timer = 2 + Math.random() * 2;
-        if (allSleeping) { a.bubble = ""; a.bubbleTimer = 0; }
-      });
+      actors.forEach((a) => { a.state = allSleeping ? "sleep" : "walk"; a.timer = 2 + Math.random() * 2; if (allSleeping) { a.bubble = ""; a.bubbleTimer = 0; } });
       updateNapBtn();
     };
     const scaleBtn = document.getElementById("btn-scale");
-    scaleBtn.onclick = () => {
-      displayScale = displayScale === 1 ? 2 : displayScale === 2 ? 3 : 1;
-      scaleBtn.textContent = `Scale: ${displayScale}×`;
-    };
+    scaleBtn.onclick = () => { displayScale = displayScale === 1 ? 2 : displayScale === 2 ? 3 : 1; scaleBtn.textContent = `Scale: ${displayScale}×`; };
     const themeBtn = document.getElementById("btn-theme");
     themeBtn.onclick = () => {
       isDay = !isDay;
@@ -329,67 +314,33 @@
     };
 
     function drawBackground(t) {
-      // Sky / Parchment backdrop
       const grad = ctx.createLinearGradient(0, 0, 0, height);
-      if (isDay) {
-        grad.addColorStop(0, "#FAF5E9");
-        grad.addColorStop(0.75, "#EFE5D1");
-        grad.addColorStop(1, "#DFD0B4");
-      } else {
-        grad.addColorStop(0, "#14111E");
-        grad.addColorStop(0.72, "#221D34");
-        grad.addColorStop(1, "#2E2744");
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+      if (isDay) { grad.addColorStop(0, "#FAF5E9"); grad.addColorStop(0.75, "#EFE5D1"); grad.addColorStop(1, "#DFD0B4"); }
+      else { grad.addColorStop(0, "#14111E"); grad.addColorStop(0.72, "#221D34"); grad.addColorStop(1, "#2E2744"); }
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, width, height);
 
-      // Rotating arcane magic circle watermark in the background
-      ctx.save();
-      ctx.translate(width / 2, height * 0.44);
-      ctx.rotate(t * 0.045);
+      // Subtle rotating arcane circle watermark
+      ctx.save(); ctx.translate(width / 2, height * 0.44); ctx.rotate(t * 0.04);
       const R = Math.min(width, height) * 0.34;
-      ctx.strokeStyle = isDay ? "rgba(184, 134, 50, 0.22)" : "rgba(217, 174, 84, 0.14)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isDay ? "rgba(184,134,50,0.2)" : "rgba(217,174,84,0.13)"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, R * 0.86, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI * 2 * i) / 6;
-        const x = Math.cos(a) * R * 0.86;
-        const y = Math.sin(a) * R * 0.86;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.stroke();
-      for (let i = 0; i < 8; i++) {
-        const a = (Math.PI * 2 * i) / 8;
-        ctx.beginPath();
-        ctx.arc(Math.cos(a) * R * 0.93, Math.sin(a) * R * 0.93, 4, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.85, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Twinkling stars (night) or warm drifting specks (day)
       stars.forEach((s) => {
         const pulse = 0.45 + 0.55 * Math.sin(t * 2 + s.twinkle);
-        ctx.fillStyle = isDay
-          ? `rgba(184, 134, 50, ${pulse * 0.28})`
-          : `rgba(248, 240, 214, ${pulse * 0.65})`;
-        ctx.beginPath();
-        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = isDay ? `rgba(184,134,50,${pulse * 0.25})` : `rgba(248,240,214,${pulse * 0.6})`;
+        ctx.beginPath(); ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Atelier stone/wood floor
       const fy = floorY();
-      ctx.fillStyle = isDay ? "#CBB998" : "#161321";
-      ctx.fillRect(0, fy, width, height - fy);
-      ctx.fillStyle = isDay ? "#B8A27C" : "#3E3659";
-      ctx.fillRect(0, fy, width, 2);
+      ctx.fillStyle = isDay ? "#CBB998" : "#161321"; ctx.fillRect(0, fy, width, height - fy);
+      ctx.fillStyle = isDay ? "#B8A27C" : "#3E3659"; ctx.fillRect(0, fy, width, 2);
     }
 
     function pickFrame(actor) {
       if (actor.state === "sleep") return 8;
-      if (actor.state === "magic") return Math.floor(actor.animTime * 5) % 2 === 0 ? 6 : 7;
+      if (actor.state === "magic" && actor.hasMagic) return Math.floor(actor.animTime * 5) % 2 === 0 ? 6 : 7;
       if (actor.state === "walk") return 2 + (Math.floor(actor.animTime * 7) % 4);
       return Math.floor(actor.animTime * 2) % 2;
     }
@@ -399,10 +350,17 @@
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = now / 1000;
+      const fy = floorY();
 
       drawBackground(t);
 
-      // Update & draw ornate pixel casting seals (draw -> close -> activate -> bloom)
+      // Periodic spontaneous pair banter!
+      if (!allSleeping) {
+        chatCooldown -= dt;
+        if (chatCooldown <= 0) triggerPairChat(false);
+      }
+
+      // Draw casting seals (skipping Brushbuddy — he has no magic!)
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i];
         r.age += dt;
@@ -412,131 +370,112 @@
         const alpha = p < 0.78 ? 0.95 : (1 - (p - 0.78) / 0.22);
         const s = SPELL_W * r.scale * (0.85 + Math.min(1, p * 2.2) * 0.25);
         if (spellImg.complete) {
-          ctx.save();
-          ctx.translate(Math.round(r.x), Math.round(r.y));
-          ctx.rotate(r.age * 0.65);
-          ctx.globalAlpha = Math.max(0, alpha);
-          ctx.imageSmoothingEnabled = false;
+          ctx.save(); ctx.translate(Math.round(r.x), Math.round(r.y)); ctx.rotate(r.age * 0.65);
+          ctx.globalAlpha = Math.max(0, alpha); ctx.imageSmoothingEnabled = false;
           ctx.drawImage(spellImg, frame * SPELL_W, r.row * SPELL_H, SPELL_W, SPELL_H, -s / 2, -s / 2, s, s);
           ctx.restore();
         }
       }
 
       // Update actors
-      const fy = floorY();
       actors.forEach((a) => {
         a.animTime += dt;
-        if (a.bubbleTimer > 0) {
-          a.bubbleTimer -= dt;
-          if (a.bubbleTimer <= 0) a.bubble = "";
-        }
+        if (a.bubbleDelay > 0) a.bubbleDelay -= dt;
+        else if (a.bubbleTimer > 0) { a.bubbleTimer -= dt; if (a.bubbleTimer <= 0) a.bubble = ""; }
         if (a.dragging) return;
 
-        // Gravity back to floor after drag drop
-        if (a.y < fy) {
-          a.vy += 900 * dt;
-          a.y = Math.min(fy, a.y + a.vy * dt);
-          if (a.y >= fy) a.vy = 0;
-        } else {
-          a.y = fy;
-        }
+        // Vertical hop/gravity
+        if (a.y < fy || a.hopVel < 0) {
+          a.hopVel += 880 * dt;
+          a.y += a.hopVel * dt;
+          if (a.y >= fy) { a.y = fy; a.hopVel = 0; }
+        } else { a.y = fy; }
 
-        if (allSleeping) {
-          a.state = "sleep";
-          return;
-        }
+        if (allSleeping) { a.state = "sleep"; return; }
 
         a.timer -= dt;
         if (a.timer <= 0) {
           const r = Math.random();
-          if (r < 0.56) {
+          if (r < a.napChance) { a.state = "sleep"; a.timer = 3.2 + Math.random() * 2.6; }
+          else if (r < 0.56) {
             a.state = "walk";
-            a.facing = Math.random() < 0.5 ? -1 : 1;
-            a.timer = 2.2 + Math.random() * 3.0;
-          } else if (r < 0.80) {
-            a.state = "idle";
-            a.timer = 1.6 + Math.random() * 2.2;
-          } else if (r < 0.92) {
-            a.state = "magic";
-            a.timer = 1.5;
-            spawnMagic(a, false);
-          } else {
-            a.state = "sleep";
-            a.timer = 2.8 + Math.random() * 2.5;
-          }
+            // Brushbuddy likes following Richeh or Coco; Alaira stays near Euini!
+            if (a.id === "brushbuddy" && Math.random() < 0.7) {
+              const target = actorById(Math.random() < 0.5 ? "richeh" : "coco");
+              a.facing = target.x >= a.x ? 1 : -1;
+            } else if (a.id === "alaira" && Math.random() < 0.45) {
+              const target = actorById("euini");
+              a.facing = target.x >= a.x ? 1 : -1;
+            } else { a.facing = Math.random() < 0.5 ? -1 : 1; }
+            a.timer = 2.0 + Math.random() * 3.0;
+          } else if (r < 0.80) { a.state = "idle"; a.timer = 1.6 + Math.random() * 2.0; }
+          else if (a.hasMagic) { triggerAction(a, false); }
+          else { triggerAction(a, false); } // Brushbuddy wiggle-hops!
         }
 
         if (a.state === "walk") {
           a.x += a.facing * a.speed * dt;
-          const margin = 40;
-          if (a.x < margin) { a.x = margin; a.facing = 1; }
-          if (a.x > width - margin) { a.x = width - margin; a.facing = -1; }
-          if (a.id === "brushbuddy" && Math.random() < dt * 4) {
-            particles.push({
-              x: a.x - a.facing * 12,
-              y: fy - 4,
-              vx: (Math.random() - 0.5) * 10,
-              vy: -12 - Math.random() * 14,
-              color: "#E8DEC8",
-              life: 0.45, maxLife: 0.45, size: 3,
-            });
+          const m = 42;
+          if (a.x < m) { a.x = m; a.facing = 1; }
+          if (a.x > width - m) { a.x = width - m; a.facing = -1; }
+          if (a.id === "brushbuddy" && Math.random() < dt * 3) {
+            particles.push({ x: a.x - a.facing * 12, y: fy - 4, vx: (Math.random() - 0.5) * 10, vy: -14, grav: 12, size: 3, shape: "sq", color: "#EFE6D2", life: 0.45, maxLife: 0.45 });
           }
         }
       });
 
-      // Draw actors sorted subtly by x for consistent overlap
+      // Draw actors
       if (sheetImg.complete) {
-        const w = FRAME_W * displayScale;
-        const h = FRAME_H * displayScale;
+        const w = FRAME_W * displayScale, h = FRAME_H * displayScale;
         actors.forEach((a) => {
-          // Soft shadow under feet
-          ctx.fillStyle = isDay ? "rgba(40,33,51,0.18)" : "rgba(0,0,0,0.34)";
-          ctx.beginPath();
-          ctx.ellipse(a.x, fy + 2, w * 0.28, 4.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-
+          ctx.fillStyle = isDay ? "rgba(40,33,51,0.16)" : "rgba(0,0,0,0.34)";
+          ctx.beginPath(); ctx.ellipse(a.x, fy + 2, w * 0.26, 4.5, 0, 0, Math.PI * 2); ctx.fill();
           const frameIdx = pickFrame(a);
-          ctx.save();
-          ctx.translate(Math.round(a.x), Math.round(a.y));
-          ctx.scale(a.facing === -1 ? -1 : 1, 1);
+          ctx.save(); ctx.translate(Math.round(a.x), Math.round(a.y)); ctx.scale(a.facing === -1 ? -1 : 1, 1);
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(
-            sheetImg,
-            frameIdx * FRAME_W, a.row * FRAME_H, FRAME_W, FRAME_H,
-            -w / 2, -h + 4, w, h
-          );
+          ctx.drawImage(sheetImg, frameIdx * FRAME_W, a.row * FRAME_H, FRAME_W, FRAME_H, -w / 2, -h + 4, w, h);
           ctx.restore();
 
-          // Dialogue bubble on click
-          if (a.bubble) {
+          if (a.bubble && a.bubbleDelay <= 0) {
             ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
             const tw = ctx.measureText(a.bubble).width;
             const bx = Math.max(8, Math.min(width - tw - 22, a.x - tw / 2 - 8));
-            const by = a.y - h - 24;
+            const by = a.y - h - 18;
             ctx.fillStyle = isDay ? "#FFFBF2" : "#2F2A44";
-            ctx.strokeStyle = a.color;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.roundRect(bx, by, tw + 16, 22, 6);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = isDay ? "#282133" : "#F5EFE2";
-            ctx.fillText(a.bubble, bx + 8, by + 15);
+            ctx.strokeStyle = a.color; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(bx, by, tw + 16, 22, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isDay ? "#282133" : "#F5EFE2"; ctx.fillText(a.bubble, bx + 8, by + 15);
           }
         });
       }
 
-      // Draw particles
+      // Draw elemental particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.life -= dt;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vy += 60 * dt;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += pt.grav * dt;
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
-        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+        if (pt.shape === "streak") ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 12, 2);
+        else if (pt.shape === "diamond") {
+          ctx.save(); ctx.translate(Math.round(pt.x), Math.round(pt.y)); ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size); ctx.restore();
+        } else if (pt.shape === "orb") { ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 0.7, 0, Math.PI * 2); ctx.fill(); }
+        else ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating reaction emotes
+      ctx.font = "14px ui-sans-serif, system-ui, sans-serif";
+      for (let i = emotes.length - 1; i >= 0; i--) {
+        const em = emotes[i];
+        em.life -= dt;
+        if (em.life <= 0) { emotes.splice(i, 1); continue; }
+        em.y -= 26 * dt;
+        ctx.globalAlpha = Math.max(0, em.life / em.maxLife);
+        ctx.fillStyle = em.color;
+        ctx.fillText(em.text, Math.round(em.x - 6), Math.round(em.y));
       }
       ctx.globalAlpha = 1;
 

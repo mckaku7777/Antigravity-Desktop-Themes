@@ -239,26 +239,62 @@ SIGIL_FNS = {
 
 
 SPELLS = [
-    {"id": "coco", "spell": "Sylph Shoes Seal", "element": "Wind", "sigil": "wind", "keystones": 4, "mode": "chevron_in", "outer": "hex", "main": (110, 188, 218), "hi": (214, 248, 255), "accent": (214, 232, 118)},
-    {"id": "qifrey", "spell": "Rising Wave Seal", "element": "Water", "sigil": "water", "keystones": 6, "mode": "crescent", "outer": "circle", "main": (96, 178, 248), "hi": (214, 244, 255), "accent": (244, 214, 128)},
-    {"id": "brushbuddy", "spell": "Quillsparkle Seal", "element": "Ink · Spark", "sigil": "quill", "keystones": 4, "mode": "chevron_out", "outer": "dots", "main": (236, 224, 198), "hi": (255, 252, 242), "accent": (242, 206, 116)},
-    {"id": "agott", "spell": "Wall Breaker Seal", "element": "Earth · Crush", "sigil": "earth", "keystones": 4, "mode": "chevron_in", "outer": "square", "main": (152, 108, 248), "hi": (232, 214, 255), "accent": (112, 76, 198)},
-    {"id": "tetia", "spell": "Serpent's Bed of Sand", "element": "Sand · Bloom", "sigil": "sand", "keystones": 6, "mode": "crescent", "outer": "hex", "main": (238, 152, 146), "hi": (255, 226, 222), "accent": (248, 196, 134)},
-    {"id": "richeh", "spell": "Crystal Ribbon Seal", "element": "Crystal · Weave", "sigil": "crystal", "keystones": 6, "mode": "chevron_out", "outer": "hex", "main": (132, 194, 246), "hi": (228, 246, 255), "accent": (182, 218, 255)},
-    {"id": "olruggio", "spell": "Pyreball Seal", "element": "Fire · Column", "sigil": "fire", "keystones": 4, "mode": "chevron_out", "outer": "circle", "main": (248, 132, 52), "hi": (255, 232, 142), "accent": (72, 132, 212)},
-    {"id": "tartah", "spell": "Floatglow Lamp Seal", "element": "Light · Beacon", "sigil": "light", "keystones": 8, "mode": "chevron_out", "outer": "dots", "main": (162, 192, 82), "hi": (244, 252, 192), "accent": (232, 198, 92)},
-    {"id": "euini", "spell": "Conceal Ward Seal", "element": "Aeriform · Ward", "sigil": "ward", "keystones": 4, "mode": "crescent", "outer": "square", "main": (74, 168, 114), "hi": (198, 242, 212), "accent": (218, 184, 88)},
-    {"id": "nolnoa", "spell": "Integration Seal", "element": "Craft · Lockwax", "sigil": "craft", "keystones": 8, "mode": "chevron_in", "outer": "hex", "main": (208, 172, 82), "hi": (254, 238, 184), "accent": (152, 172, 92)},
-    {"id": "alaira", "spell": "Wind Wall Seal", "element": "Gale · Sunlit", "sigil": "light", "keystones": 6, "mode": "chevron_in", "outer": "circle", "main": (244, 186, 56), "hi": (255, 244, 188), "accent": (96, 176, 224)},
+    {"id": "coco", "hasMagic": True, "spell": "Sylph Shoes Seal", "element": "Straight-line · Wind", "sigil": "wind", "keystones": 4, "mode": "chevron_in", "outer": "hex", "main": (110, 188, 218), "hi": (214, 248, 255), "accent": (214, 232, 118)},
+    {"id": "qifrey", "hasMagic": True, "spell": "Rising Wave Seal", "element": "Water · Waves & Drops", "sigil": "water", "keystones": 6, "mode": "crescent", "outer": "circle", "main": (96, 178, 248), "hi": (214, 244, 255), "accent": (244, 214, 128)},
+    {"id": "brushbuddy", "hasMagic": False, "spell": "No Magic (Pet)", "element": "Fudemushi · Ink Sniffer", "sigil": "quill", "keystones": 0, "mode": "none", "outer": "none", "main": (236, 224, 198), "hi": (255, 252, 242), "accent": (242, 206, 116)},
+    {"id": "agott", "hasMagic": True, "spell": "Wall Breaker Seal", "element": "Earth · Crush & Precision", "sigil": "earth", "keystones": 4, "mode": "chevron_in", "outer": "square", "main": (152, 108, 248), "hi": (232, 214, 255), "accent": (112, 76, 198)},
+    {"id": "tetia", "hasMagic": True, "spell": "Serpent's Bed of Sand", "element": "Sand · Spring Bloom", "sigil": "sand", "keystones": 6, "mode": "crescent", "outer": "hex", "main": (238, 152, 146), "hi": (255, 226, 222), "accent": (248, 196, 134)},
+    {"id": "richeh", "hasMagic": True, "spell": "Mini Crystal Ribbon Seals", "element": "Crystal · Tiny Linked", "sigil": "crystal", "keystones": 6, "mode": "mini_linked", "outer": "hex", "main": (132, 194, 246), "hi": (228, 246, 255), "accent": (182, 218, 255)},
+    {"id": "olruggio", "hasMagic": True, "spell": "Pyreball Seal", "element": "Fire · Heat & Comfort", "sigil": "fire", "keystones": 4, "mode": "chevron_out", "outer": "circle", "main": (248, 132, 52), "hi": (255, 232, 142), "accent": (72, 132, 212)},
+    {"id": "tartah", "hasMagic": True, "spell": "Floatglow Lamp Seal", "element": "Light · Glowstones", "sigil": "light", "keystones": 8, "mode": "chevron_out", "outer": "dots", "main": (162, 192, 82), "hi": (244, 252, 192), "accent": (232, 198, 92)},
+    {"id": "euini", "hasMagic": True, "spell": "Conceal Ward Seal", "element": "Aeriform · Protective", "sigil": "ward", "keystones": 4, "mode": "crescent", "outer": "square", "main": (74, 168, 114), "hi": (198, 242, 212), "accent": (218, 184, 88)},
+    {"id": "nolnoa", "hasMagic": True, "spell": "Integration Seal", "element": "Craft · Lockwax", "sigil": "craft", "keystones": 8, "mode": "chevron_in", "outer": "hex", "main": (208, 172, 82), "hi": (254, 238, 184), "accent": (152, 172, 92)},
+    {"id": "alaira", "hasMagic": True, "spell": "Wind Wall Seal", "element": "Gale · Protective Shield", "sigil": "light", "keystones": 6, "mode": "chevron_in", "outer": "circle", "main": (244, 186, 56), "hi": (255, 244, 188), "accent": (96, 176, 224)},
 ]
 
 
 def render_spell_frame(sp, frame_idx):
     img = canvas()
+    if not sp.get("hasMagic", True):
+        return img  # Brushbuddy has NO magic circle!
+
     m = (*sp["main"], 255)
     h = (*sp["hi"], 255)
     a = (*sp["accent"], 255)
     sig_fn = SIGIL_FNS[sp["sigil"]]
+
+    # Special canon layout for Richeh: miniature linked twin crystal seals!
+    if sp["mode"] == "mini_linked":
+        centers = [(20, 26), (43, 37)]
+        for idx_c, (ccx, ccy) in enumerate(centers):
+            r0 = 11
+            if frame_idx == 0:
+                for ang in range(30, 320, 4):
+                    rad = math.radians(ang)
+                    px(img, ccx + math.cos(rad) * r0, ccy + math.sin(rad) * r0, m)
+                diamond(img, ccx, ccy, 4, h)
+            elif frame_idx == 1:
+                for ang in range(0, 360, 3):
+                    rad = math.radians(ang)
+                    px(img, ccx + math.cos(rad) * r0, ccy + math.sin(rad) * r0, m)
+                    px(img, ccx + math.cos(rad) * (r0 - 3), ccy + math.sin(rad) * (r0 - 3), a)
+                diamond(img, ccx, ccy, 5, h)
+            elif frame_idx == 2:
+                for ang in range(0, 360, 3):
+                    rad = math.radians(ang)
+                    px(img, ccx + math.cos(rad) * (r0 + 2), ccy + math.sin(rad) * (r0 + 2), h)
+                    px(img, ccx + math.cos(rad) * r0, ccy + math.sin(rad) * r0, m)
+                diamond(img, ccx, ccy, 6, WHITE)
+                line(img, 28, 30, 35, 33, WHITE)  # linking stroke!
+            else:
+                for ang in range(0, 360, 3):
+                    rad = math.radians(ang)
+                    px(img, ccx + math.cos(rad) * (r0 + 3), ccy + math.sin(rad) * (r0 + 3), a)
+                    px(img, ccx + math.cos(rad) * r0, ccy + math.sin(rad) * r0, h)
+                diamond(img, ccx, ccy, 6, WHITE)
+                line(img, 28, 30, 35, 33, WHITE)
+                sparkle_cross(img, ccx + (14 if idx_c == 1 else -14), ccy, h, 2)
+        return add_glow(img, sp["main"], 0.15 * frame_idx)
 
     # Frame 0: Unclosed ring being drawn in ink (canon Witch Hat Atelier rule!)
     if frame_idx == 0:
@@ -346,6 +382,7 @@ def main():
         sheet.save(OUT_DIR / f"{sp['id']}.png")
         meta["spells"].append({
             "id": sp["id"],
+            "hasMagic": sp.get("hasMagic", True),
             "spell": sp["spell"],
             "element": sp["element"],
             "sigil": sp["sigil"],
@@ -361,7 +398,7 @@ def main():
     # Gorgeous labeled grimoire-style showcase (2x scale)
     scale = 2
     pad = 14
-    label_w = 210
+    label_w = 220
     pw = label_w + master.width * scale + pad * 2
     ph = master.height * scale + pad * 2 + 30
     show = Image.new("RGBA", (pw, ph), (20, 17, 29, 255))
@@ -376,9 +413,11 @@ def main():
         d.text((pad + 12, y + 40), sp["id"].capitalize(), fill=(246, 240, 226, 255))
         d.text((pad + 12, y + 58), sp["spell"], fill=(*sp["hi"], 255))
         d.text((pad + 12, y + 76), sp["element"], fill=(172, 162, 146, 255))
+        if not sp.get("hasMagic", True):
+            d.text((label_w + pad + 110, y + 56), "NO MAGIC CIRCLE  -  Magical pet (sniffs ink, wiggles, naps & follows Richeh/Coco)", fill=(224, 214, 194, 255))
     show.alpha_composite(master.resize((master.width * scale, master.height * scale), Image.Resampling.NEAREST), (label_w + pad, 30 + pad))
     show.save(OUT_DIR / "showcase_spells.png")
-    print(f"Generated {len(SPELLS)} canon-inspired animated spell seals in {OUT_DIR}")
+    print(f"Generated {sum(1 for s in SPELLS if s.get('hasMagic', True))} casting seals (Brushbuddy set to non-magical pet) in {OUT_DIR}")
 
 
 if __name__ == "__main__":
