@@ -1,0 +1,129 @@
+{
+  "id": "witch-hat-atelier",
+  "name": "Witch Hat Atelier",
+  "version": "1.0.0",
+  "description": "Animated pixel-art desktop theme featuring Qifrey's Atelier — Coco, Agott, Tetia, Richeh, Qifrey, Olruggio, and Brushbuddy — roaming across a cozy parchment & midnight-ink desktop.",
+  "author": "mckaku7777",
+  "license": "MIT",
+  "modes": {
+    "night": {
+      "label": "Midnight Ink",
+      "background": "#1A1726",
+      "surface": "#252136",
+      "surfaceElevated": "#2F2A44",
+      "border": "#463E62",
+      "foreground": "#F5EFE2",
+      "mutedForeground": "#B8AE9E",
+      "primary": "#D9AE54",
+      "primaryForeground": "#1A1726",
+      "accent": "#4C9E9A",
+      "inkGlow": "#60A5FA"
+    },
+    "day": {
+      "label": "Atelier Parchment",
+      "background": "#F6F0E4",
+      "surface": "#EFE6D5",
+      "surfaceElevated": "#FFFBF2",
+      "border": "#D1C4AC",
+      "foreground": "#282133",
+      "mutedForeground": "#6A5E52",
+      "primary": "#307878",
+      "primaryForeground": "#FFFBF2",
+      "accent": "#B88632",
+      "inkGlow": "#4A78B8"
+    }
+  },
+  "sprites": {
+    "atlas": "sprites/atlas.json",
+    "masterSheet": "sprites/master_sheet.png",
+    "preview": "sprites/preview_4x.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "displayScale": 3,
+    "fps": {
+      "idle": 2,
+      "walk": 7,
+      "magic": 5
+    },
+    "characters": [
+      {
+        "id": "coco",
+        "name": "Coco",
+        "season": "Summer",
+        "specialty": "Wind Magic",
+        "accent": "#C8D856",
+        "sheet": "sprites/coco.png",
+        "speed": 58,
+        "quote": "Magic exists to bring wonder!"
+      },
+      {
+        "id": "agott",
+        "name": "Agott Arklaum",
+        "season": "Autumn",
+        "specialty": "Bestial Magic",
+        "accent": "#8B5CF6",
+        "sheet": "sprites/agott.png",
+        "speed": 52,
+        "quote": "Draw the circle with precision."
+      },
+      {
+        "id": "tetia",
+        "name": "Tetia",
+        "season": "Spring",
+        "specialty": "Sand Magic",
+        "accent": "#F472B6",
+        "sheet": "sprites/tetia.png",
+        "speed": 64,
+        "quote": "Let's make everyone smile today!"
+      },
+      {
+        "id": "richeh",
+        "name": "Richeh",
+        "season": "Winter",
+        "specialty": "Crystal Magic",
+        "accent": "#60A5FA",
+        "sheet": "sprites/richeh.png",
+        "speed": 46,
+        "quote": "...I'll do it my own way."
+      },
+      {
+        "id": "qifrey",
+        "name": "Qifrey",
+        "season": "Moon",
+        "specialty": "Water Magic",
+        "accent": "#CBD5E1",
+        "sheet": "sprites/qifrey.png",
+        "speed": 42,
+        "quote": "Never stop questioning your art."
+      },
+      {
+        "id": "olruggio",
+        "name": "Olruggio",
+        "season": "Sun",
+        "specialty": "Fire Magic",
+        "accent": "#F97316",
+        "sheet": "sprites/olruggio.png",
+        "speed": 40,
+        "quote": "Finish your work, then get some sleep."
+      },
+      {
+        "id": "brushbuddy",
+        "name": "Brushbuddy",
+        "season": "Ink",
+        "specialty": "Fudemushi Mascot",
+        "accent": "#608AD9",
+        "sheet": "sprites/brushbuddy.png",
+        "speed": 72,
+        "quote": "Squeak! (Follows the magic ink)"
+      }
+    ]
+  },
+  "behaviors": {
+    "wander": true,
+    "castMagic": true,
+    "sleepWhenIdle": true,
+    "draggable": true,
+    "clickReaction": true,
+    "magicCircles": true
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "frames": [
+    "idle_0",
+    "idle_1",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3",
+    "magic_0",
+    "magic_1",
+    "sleep_0"
+  ],
+  "characters": [
+    {
+      "id": "coco",
+      "name": "Coco",
+      "role": "Apprentice \u00b7 Wind Magic",
+      "season": "Summer",
+      "color": "#C8D856",
+      "quote": "Magic exists to bring wonder!",
+      "sheet": "sprites/coco.png",
+      "idle": "sprites/coco_idle.png",
+      "row": 0
+    },
+    {
+      "id": "agott",
+      "name": "Agott Arklaum",
+      "role": "Apprentice \u00b7 Bestial Magic",
+      "season": "Autumn",
+      "color": "#8B5CF6",
+      "quote": "Draw the circle with precision.",
+      "sheet": "sprites/agott.png",
+      "idle": "sprites/agott_idle.png",
+      "row": 1
+    },
+    {
+      "id": "tetia",
+      "name": "Tetia",
+      "role": "Apprentice \u00b7 Sand Magic",
+      "season": "Spring",
+      "color": "#F472B6",
+      "quote": "Let's make everyone smile today!",
+      "sheet": "sprites/tetia.png",
+      "idle": "sprites/tetia_idle.png",
+      "row": 2
+    },
+    {
+      "id": "richeh",
+      "name": "Richeh",
+      "role": "Apprentice \u00b7 Crystal Magic",
+      "season": "Winter",
+      "color": "#60A5FA",
+      "quote": "...I'll do it my own way.",
+      "sheet": "sprites/richeh.png",
+      "idle": "sprites/richeh_idle.png",
+      "row": 3
+    },
+    {
+      "id": "qifrey",
+      "name": "Qifrey",
+      "role": "Master \u00b7 Water Magic",
+      "season": "Moon",
+      "color": "#CBD5E1",
+      "quote": "Never stop questioning your art.",
+      "sheet": "sprites/qifrey.png",
+      "idle": "sprites/qifrey_idle.png",
+      "row": 4
+    },
+    {
+      "id": "olruggio",
+      "name": "Olruggio",
+      "role": "Watchful Eye \u00b7 Fire Magic",
+      "season": "Sun",
+      "color": "#F97316",
+      "quote": "Finish your work, then get some sleep.",
+      "sheet": "sprites/olruggio.png",
+      "idle": "sprites/olruggio_idle.png",
+      "row": 5
+    },
+    {
+      "id": "brushbuddy",
+      "name": "Brushbuddy",
+      "role": "Atelier Mascot \u00b7 Fudemushi",
+      "season": "Ink",
+      "color": "#608AD9",
+      "quote": "Squeak! (Follows the magic ink)",
+      "sheet": "sprites/brushbuddy.png",
+      "idle": "sprites/brushbuddy_idle.png",
+      "row": 6
+    }
+  ]
+}

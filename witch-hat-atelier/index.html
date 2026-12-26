@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Witch Hat Atelier — Antigravity Desktop Theme</title>
+  <link rel="stylesheet" href="styles/theme.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--wha-bg);
+      color: var(--wha-fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--wha-surface);
+      border-bottom: 1px solid var(--wha-border);
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--wha-gold);
+      box-shadow: 0 0 10px var(--wha-gold);
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+    .brand span { font-size: 12px; color: var(--wha-muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--wha-border);
+      background: var(--wha-surface-elevated);
+      color: var(--wha-fg);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    button:hover { border-color: var(--wha-gold); transform: translateY(-1px); }
+    button.primary {
+      background: var(--wha-gold);
+      color: #1A1726;
+      border-color: var(--wha-gold);
+    }
+    #stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 440px;
+      width: 100%;
+      overflow: hidden;
+    }
+    canvas#atelier {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      image-rendering: pixelated;
+    }
+    canvas#atelier:active { cursor: grabbing; }
+    .hint {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 12px;
+      color: var(--wha-muted);
+      background: color-mix(in srgb, var(--wha-surface) 82%, transparent);
+      border: 1px solid var(--wha-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--wha-surface);
+      border-top: 1px solid var(--wha-border);
+    }
+    .roster-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--wha-border);
+      background: var(--wha-surface-elevated);
+      color: var(--wha-fg);
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .roster-card:hover { border-color: var(--wha-gold); transform: translateY(-2px); }
+    .roster-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .roster-sub { font-size: 11px; color: var(--wha-muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Witch Hat Atelier</h1>
+        <span>Pixel Desktop Theme · Qifrey's Atelier</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btn-cast" class="primary">✦ Cast All</button>
+      <button id="btn-nap">☾ Nap Time</button>
+      <button id="btn-scale">Scale: 3×</button>
+      <button id="btn-theme">☀ Parchment</button>
+    </div>
+  </header>
+
+  <main id="stage-wrap">
+    <canvas id="atelier"></canvas>
+    <div class="hint">Click a character to cast magic · Drag to move around the Atelier</div>
+  </main>
+
+  <footer id="roster"></footer>
+
+  <script>
+    const CHARACTERS = [
+      { id: "coco", name: "Coco", season: "Summer · Wind", color: "#C8D856", row: 0, speed: 58, quote: "Magic exists to bring wonder!" },
+      { id: "agott", name: "Agott", season: "Autumn · Bestial", color: "#8B5CF6", row: 1, speed: 52, quote: "Draw the circle with precision." },
+      { id: "tetia", name: "Tetia", season: "Spring · Sand", color: "#F472B6", row: 2, speed: 64, quote: "Let's make everyone smile today!" },
+      { id: "richeh", name: "Richeh", season: "Winter · Crystal", color: "#60A5FA", row: 3, speed: 46, quote: "...I'll do it my own way." },
+      { id: "qifrey", name: "Qifrey", season: "Moon · Water", color: "#CBD5E1", row: 4, speed: 42, quote: "Never stop questioning your art." },
+      { id: "olruggio", name: "Olruggio", season: "Sun · Fire", color: "#F97316", row: 5, speed: 40, quote: "Finish your work, then sleep." },
+      { id: "brushbuddy", name: "Brushbuddy", season: "Ink · Fudemushi", color: "#608AD9", row: 6, speed: 74, quote: "Squeak! ~" },
+    ];
+
+    const FRAME_W = 32, FRAME_H = 32;
+    let displayScale = 3;
+    let isDay = false;
+    let allSleeping = false;
+
+    const stage = document.getElementById("atelier");
+    const wrap = document.getElementById("stage-wrap");
+    const ctx = stage.getContext("2d");
+
+    const sheetImg = new Image();
+    sheetImg.src = "sprites/master_sheet.png";
+
+    let width = 960, height = 460;
+    function resize() {
+      const r = wrap.getBoundingClientRect();
+      width = Math.max(320, Math.floor(r.width));
+      height = Math.max(360, Math.floor(r.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      stage.width = width * dpr;
+      stage.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Background stars & drifting dust motes
+    const stars = Array.from({ length: 55 }, () => ({
+      x: Math.random(), y: Math.random() * 0.72,
+      r: Math.random() * 1.4 + 0.5,
+      twinkle: Math.random() * Math.PI * 2,
+    }));
+
+    const particles = [];
+    const rings = [];
+
+    function floorY() { return height - 54; }
+
+    // Create roaming actors
+    const actors = CHARACTERS.map((c, i) => ({
+      ...c,
+      x: 90 + (i / (CHARACTERS.length - 1)) * Math.max(240, width - 180),
+      y: floorY(),
+      vx: 0,
+      vy: 0,
+      facing: i % 2 === 0 ? 1 : -1,
+      state: "walk",
+      timer: 1.5 + Math.random() * 3.5,
+      animTime: Math.random() * 10,
+      bubble: "",
+      bubbleTimer: 0,
+      dragging: false,
+      dragOffsetX: 0,
+      dragOffsetY: 0,
+    }));
+
+    function spawnMagic(actor, big = false) {
+      rings.push({ x: actor.x, y: floorY() + 2, r: 8, maxR: big ? 58 : 38, color: actor.color, alpha: 0.9 });
+      const count = big ? 16 : 9;
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const spd = (big ? 45 : 28) + Math.random() * 35;
+        particles.push({
+          x: actor.x,
+          y: actor.y - 16 * displayScale * 0.65,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 36,
+          color: actor.color,
+          life: 0.8 + Math.random() * 0.6,
+          maxLife: 1.4,
+          size: Math.random() > 0.5 ? 4 : 3,
+        });
+      }
+    }
+
+    function triggerCast(actor, sayQuote = true) {
+      actor.state = "magic";
+      actor.timer = 1.6;
+      actor.vx = 0;
+      if (sayQuote) {
+        actor.bubble = actor.quote;
+        actor.bubbleTimer = 3.2;
+      }
+      spawnMagic(actor, true);
+    }
+
+    // Build footer roster buttons
+    const roster = document.getElementById("roster");
+    CHARACTERS.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "roster-card";
+      btn.innerHTML = `<span class="roster-dot" style="background:${c.color}"></span><div><strong>${c.name}</strong><div class="roster-sub">${c.season}</div></div>`;
+      btn.onclick = () => {
+        allSleeping = false;
+        updateNapBtn();
+        triggerCast(actors[idx], true);
+      };
+      roster.appendChild(btn);
+    });
+
+    // Pointer interaction (click to cast, drag to move)
+    let activeDrag = null;
+    let dragMoved = false;
+    function getPos(e) {
+      const r = stage.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    stage.addEventListener("pointerdown", (e) => {
+      const p = getPos(e);
+      const half = (FRAME_W * displayScale) / 2;
+      const h = FRAME_H * displayScale;
+      for (let i = actors.length - 1; i >= 0; i--) {
+        const a = actors[i];
+        if (Math.abs(p.x - a.x) <= half && p.y <= a.y + 8 && p.y >= a.y - h) {
+          activeDrag = a;
+          dragMoved = false;
+          a.dragging = true;
+          a.dragOffsetX = p.x - a.x;
+          a.dragOffsetY = p.y - a.y;
+          stage.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!activeDrag) return;
+      const p = getPos(e);
+      if (Math.hypot(p.x - activeDrag.x, p.y - activeDrag.y) > 4) dragMoved = true;
+      activeDrag.x = Math.max(36, Math.min(width - 36, p.x - activeDrag.dragOffsetX));
+      activeDrag.y = Math.max(60, Math.min(floorY(), p.y - activeDrag.dragOffsetY));
+    });
+    stage.addEventListener("pointerup", () => {
+      if (!activeDrag) return;
+      const a = activeDrag;
+      a.dragging = false;
+      activeDrag = null;
+      if (!dragMoved) {
+        allSleeping = false;
+        updateNapBtn();
+        triggerCast(a, true);
+      }
+    });
+
+    // Toolbar controls
+    document.getElementById("btn-cast").onclick = () => {
+      allSleeping = false;
+      updateNapBtn();
+      actors.forEach((a) => triggerCast(a, false));
+    };
+    const napBtn = document.getElementById("btn-nap");
+    function updateNapBtn() {
+      napBtn.textContent = allSleeping ? "☀ Wake Up" : "☾ Nap Time";
+    }
+    napBtn.onclick = () => {
+      allSleeping = !allSleeping;
+      actors.forEach((a) => {
+        a.state = allSleeping ? "sleep" : "walk";
+        a.timer = 2 + Math.random() * 2;
+        if (allSleeping) { a.bubble = ""; a.bubbleTimer = 0; }
+      });
+      updateNapBtn();
+    };
+    const scaleBtn = document.getElementById("btn-scale");
+    scaleBtn.onclick = () => {
+      displayScale = displayScale === 2 ? 3 : displayScale === 3 ? 4 : 2;
+      scaleBtn.textContent = `Scale: ${displayScale}×`;
+    };
+    const themeBtn = document.getElementById("btn-theme");
+    themeBtn.onclick = () => {
+      isDay = !isDay;
+      document.documentElement.setAttribute("data-theme", isDay ? "day" : "night");
+      themeBtn.textContent = isDay ? "☾ Midnight Ink" : "☀ Parchment";
+    };
+
+    function drawBackground(t) {
+      // Sky / Parchment backdrop
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      if (isDay) {
+        grad.addColorStop(0, "#FAF5E9");
+        grad.addColorStop(0.75, "#EFE5D1");
+        grad.addColorStop(1, "#DFD0B4");
+      } else {
+        grad.addColorStop(0, "#14111E");
+        grad.addColorStop(0.72, "#221D34");
+        grad.addColorStop(1, "#2E2744");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Rotating arcane magic circle watermark in the background
+      ctx.save();
+      ctx.translate(width / 2, height * 0.44);
+      ctx.rotate(t * 0.045);
+      const R = Math.min(width, height) * 0.34;
+      ctx.strokeStyle = isDay ? "rgba(184, 134, 50, 0.22)" : "rgba(217, 174, 84, 0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.86, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6;
+        const x = Math.cos(a) * R * 0.86;
+        const y = Math.sin(a) * R * 0.86;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 * i) / 8;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * R * 0.93, Math.sin(a) * R * 0.93, 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Twinkling stars (night) or warm drifting specks (day)
+      stars.forEach((s) => {
+        const pulse = 0.45 + 0.55 * Math.sin(t * 2 + s.twinkle);
+        ctx.fillStyle = isDay
+          ? `rgba(184, 134, 50, ${pulse * 0.28})`
+          : `rgba(248, 240, 214, ${pulse * 0.65})`;
+        ctx.beginPath();
+        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Atelier stone/wood floor
+      const fy = floorY();
+      ctx.fillStyle = isDay ? "#CBB998" : "#161321";
+      ctx.fillRect(0, fy, width, height - fy);
+      ctx.fillStyle = isDay ? "#B8A27C" : "#3E3659";
+      ctx.fillRect(0, fy, width, 2);
+    }
+
+    function pickFrame(actor) {
+      if (actor.state === "sleep") return 8;
+      if (actor.state === "magic") return Math.floor(actor.animTime * 5) % 2 === 0 ? 6 : 7;
+      if (actor.state === "walk") return 2 + (Math.floor(actor.animTime * 7) % 4);
+      return Math.floor(actor.animTime * 2) % 2;
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = now / 1000;
+
+      drawBackground(t);
+
+      // Update & draw floor magic rings
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i];
+        r.r += (r.maxR - r.r) * dt * 4.2;
+        r.alpha -= dt * 0.85;
+        if (r.alpha <= 0) { rings.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(r.x, r.y);
+        ctx.scale(1, 0.28);
+        ctx.strokeStyle = r.color;
+        ctx.globalAlpha = Math.max(0, r.alpha);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, r.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r.r * 0.7, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Update actors
+      const fy = floorY();
+      actors.forEach((a) => {
+        a.animTime += dt;
+        if (a.bubbleTimer > 0) {
+          a.bubbleTimer -= dt;
+          if (a.bubbleTimer <= 0) a.bubble = "";
+        }
+        if (a.dragging) return;
+
+        // Gravity back to floor after drag drop
+        if (a.y < fy) {
+          a.vy += 900 * dt;
+          a.y = Math.min(fy, a.y + a.vy * dt);
+          if (a.y >= fy) a.vy = 0;
+        } else {
+          a.y = fy;
+        }
+
+        if (allSleeping) {
+          a.state = "sleep";
+          return;
+        }
+
+        a.timer -= dt;
+        if (a.timer <= 0) {
+          const r = Math.random();
+          if (r < 0.56) {
+            a.state = "walk";
+            a.facing = Math.random() < 0.5 ? -1 : 1;
+            a.timer = 2.2 + Math.random() * 3.0;
+          } else if (r < 0.80) {
+            a.state = "idle";
+            a.timer = 1.6 + Math.random() * 2.2;
+          } else if (r < 0.92) {
+            a.state = "magic";
+            a.timer = 1.5;
+            spawnMagic(a, false);
+          } else {
+            a.state = "sleep";
+            a.timer = 2.8 + Math.random() * 2.5;
+          }
+        }
+
+        if (a.state === "walk") {
+          a.x += a.facing * a.speed * dt;
+          const margin = 40;
+          if (a.x < margin) { a.x = margin; a.facing = 1; }
+          if (a.x > width - margin) { a.x = width - margin; a.facing = -1; }
+          if (a.id === "brushbuddy" && Math.random() < dt * 5) {
+            particles.push({
+              x: a.x - a.facing * 12,
+              y: fy - 4,
+              vx: (Math.random() - 0.5) * 10,
+              vy: -12 - Math.random() * 14,
+              color: "#608AD9",
+              life: 0.5, maxLife: 0.5, size: 3,
+            });
+          }
+        }
+      });
+
+      // Draw actors sorted subtly by x for consistent overlap
+      if (sheetImg.complete) {
+        const w = FRAME_W * displayScale;
+        const h = FRAME_H * displayScale;
+        actors.forEach((a) => {
+          // Soft shadow under feet
+          ctx.fillStyle = isDay ? "rgba(40,33,51,0.18)" : "rgba(0,0,0,0.34)";
+          ctx.beginPath();
+          ctx.ellipse(a.x, fy + 2, w * 0.28, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const frameIdx = pickFrame(a);
+          ctx.save();
+          ctx.translate(Math.round(a.x), Math.round(a.y));
+          ctx.scale(a.facing === -1 ? -1 : 1, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            sheetImg,
+            frameIdx * FRAME_W, a.row * FRAME_H, FRAME_W, FRAME_H,
+            -w / 2, -h + 4, w, h
+          );
+          ctx.restore();
+
+          // Dialogue bubble on click
+          if (a.bubble) {
+            ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+            const tw = ctx.measureText(a.bubble).width;
+            const bx = Math.max(8, Math.min(width - tw - 22, a.x - tw / 2 - 8));
+            const by = a.y - h - 24;
+            ctx.fillStyle = isDay ? "#FFFBF2" : "#2F2A44";
+            ctx.strokeStyle = a.color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw + 16, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = isDay ? "#282133" : "#F5EFE2";
+            ctx.fillText(a.bubble, bx + 8, by + 15);
+          }
+        });
+      }
+
+      // Draw particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 60 * dt;
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

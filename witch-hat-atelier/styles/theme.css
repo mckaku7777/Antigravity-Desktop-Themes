@@ -1,0 +1,38 @@
+/* Witch Hat Atelier — Antigravity Desktop Theme Tokens */
+
+:root,
+[data-theme="night"] {
+  --wha-bg: #1A1726;
+  --wha-surface: #252136;
+  --wha-surface-elevated: #2F2A44;
+  --wha-border: #463E62;
+  --wha-fg: #F5EFE2;
+  --wha-muted: #B8AE9E;
+  --wha-gold: #D9AE54;
+  --wha-teal: #4C9E9A;
+  --wha-ink: #60A5FA;
+  --wha-coco: #C8D856;
+  --wha-agott: #8B5CF6;
+  --wha-tetia: #F472B6;
+  --wha-richeh: #60A5FA;
+  --wha-qifrey: #CBD5E1;
+  --wha-olruggio: #F97316;
+  --wha-brushbuddy: #608AD9;
+}
+
+[data-theme="day"] {
+  --wha-bg: #F6F0E4;
+  --wha-surface: #EFE6D5;
+  --wha-surface-elevated: #FFFBF2;
+  --wha-border: #D1C4AC;
+  --wha-fg: #282133;
+  --wha-muted: #6A5E52;
+  --wha-gold: #B88632;
+  --wha-teal: #307878;
+  --wha-ink: #4A78B8;
+}
+
+.wha-pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
