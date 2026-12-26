@@ -1,0 +1,111 @@
+{
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "frames": [
+    "draw",
+    "close",
+    "activate",
+    "bloom"
+  ],
+  "spells": [
+    {
+      "id": "coco",
+      "spell": "Sylph Shoes Seal",
+      "element": "Wind",
+      "sigil": "wind",
+      "row": 0,
+      "sheet": "sprites/spells/coco.png",
+      "color": "#6EBCDA"
+    },
+    {
+      "id": "qifrey",
+      "spell": "Rising Wave Seal",
+      "element": "Water",
+      "sigil": "water",
+      "row": 1,
+      "sheet": "sprites/spells/qifrey.png",
+      "color": "#60B2F8"
+    },
+    {
+      "id": "brushbuddy",
+      "spell": "Quillsparkle Seal",
+      "element": "Ink \u00b7 Spark",
+      "sigil": "quill",
+      "row": 2,
+      "sheet": "sprites/spells/brushbuddy.png",
+      "color": "#ECE0C6"
+    },
+    {
+      "id": "agott",
+      "spell": "Wall Breaker Seal",
+      "element": "Earth \u00b7 Crush",
+      "sigil": "earth",
+      "row": 3,
+      "sheet": "sprites/spells/agott.png",
+      "color": "#986CF8"
+    },
+    {
+      "id": "tetia",
+      "spell": "Serpent's Bed of Sand",
+      "element": "Sand \u00b7 Bloom",
+      "sigil": "sand",
+      "row": 4,
+      "sheet": "sprites/spells/tetia.png",
+      "color": "#EE9892"
+    },
+    {
+      "id": "richeh",
+      "spell": "Crystal Ribbon Seal",
+      "element": "Crystal \u00b7 Weave",
+      "sigil": "crystal",
+      "row": 5,
+      "sheet": "sprites/spells/richeh.png",
+      "color": "#84C2F6"
+    },
+    {
+      "id": "olruggio",
+      "spell": "Pyreball Seal",
+      "element": "Fire \u00b7 Column",
+      "sigil": "fire",
+      "row": 6,
+      "sheet": "sprites/spells/olruggio.png",
+      "color": "#F88434"
+    },
+    {
+      "id": "tartah",
+      "spell": "Floatglow Lamp Seal",
+      "element": "Light \u00b7 Beacon",
+      "sigil": "light",
+      "row": 7,
+      "sheet": "sprites/spells/tartah.png",
+      "color": "#A2C052"
+    },
+    {
+      "id": "euini",
+      "spell": "Conceal Ward Seal",
+      "element": "Aeriform \u00b7 Ward",
+      "sigil": "ward",
+      "row": 8,
+      "sheet": "sprites/spells/euini.png",
+      "color": "#4AA872"
+    },
+    {
+      "id": "nolnoa",
+      "spell": "Integration Seal",
+      "element": "Craft \u00b7 Lockwax",
+      "sigil": "craft",
+      "row": 9,
+      "sheet": "sprites/spells/nolnoa.png",
+      "color": "#D0AC52"
+    },
+    {
+      "id": "alaira",
+      "spell": "Wind Wall Seal",
+      "element": "Gale \u00b7 Sunlit",
+      "sigil": "light",
+      "row": 10,
+      "sheet": "sprites/spells/alaira.png",
+      "color": "#F4BA38"
+    }
+  ]
+}

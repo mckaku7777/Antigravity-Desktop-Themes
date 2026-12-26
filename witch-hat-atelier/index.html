@@ -162,6 +162,10 @@
     const sheetImg = new Image();
     sheetImg.src = "sprites/master_sheet.png";
 
+    const spellImg = new Image();
+    spellImg.src = "sprites/spells/master_spells.png";
+    const SPELL_W = 64, SPELL_H = 64;
+
     let width = 960, height = 460;
     function resize() {
       const r = wrap.getBoundingClientRect();
@@ -207,8 +211,8 @@
     }));
 
     function spawnMagic(actor, big = false) {
-      rings.push({ x: actor.x, y: floorY() + 2, r: 8, maxR: big ? 58 : 38, color: actor.color, alpha: 0.9 });
-      const count = big ? 16 : 9;
+      rings.push({ x: actor.x, y: floorY() - 52, row: actor.row, age: 0, maxAge: big ? 1.55 : 1.15, scale: big ? 2.1 : 1.55, color: actor.color });
+      const count = big ? 14 : 8;
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + Math.random() * 0.3;
         const spd = (big ? 45 : 28) + Math.random() * 35;
@@ -398,21 +402,24 @@
 
       drawBackground(t);
 
-      // Update & draw floor magic rings
+      // Update & draw ornate pixel casting seals (draw -> close -> activate -> bloom)
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i];
-        r.r += (r.maxR - r.r) * dt * 4.2;
-        r.alpha -= dt * 0.85;
-        if (r.alpha <= 0) { rings.splice(i, 1); continue; }
-        ctx.save();
-        ctx.translate(r.x, r.y);
-        ctx.scale(1, 0.28);
-        ctx.strokeStyle = r.color;
-        ctx.globalAlpha = Math.max(0, r.alpha);
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(0, 0, r.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, r.r * 0.7, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
+        r.age += dt;
+        const p = r.age / r.maxAge;
+        if (p >= 1) { rings.splice(i, 1); continue; }
+        const frame = Math.min(3, Math.floor(p * 4));
+        const alpha = p < 0.78 ? 0.95 : (1 - (p - 0.78) / 0.22);
+        const s = SPELL_W * r.scale * (0.85 + Math.min(1, p * 2.2) * 0.25);
+        if (spellImg.complete) {
+          ctx.save();
+          ctx.translate(Math.round(r.x), Math.round(r.y));
+          ctx.rotate(r.age * 0.65);
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(spellImg, frame * SPELL_W, r.row * SPELL_H, SPELL_W, SPELL_H, -s / 2, -s / 2, s, s);
+          ctx.restore();
+        }
       }
 
       // Update actors
