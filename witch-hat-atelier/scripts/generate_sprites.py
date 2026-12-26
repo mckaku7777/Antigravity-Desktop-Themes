@@ -458,207 +458,211 @@ def draw_brushbuddy(fname):
     return img
 
 
+def draw_atelier_outfit(img, y, ll, lr, al, ar, sleep, cream_l, cream_b, cream_s, bl_l, bl_b, bl_s):
+    """Shared Qifrey's Atelier apprentice uniform (exact match to Coco's outfit)."""
+    TIGHT = (38, 36, 46, 255)
+    SHOE = (206, 172, 62, 255)
+    SHOE_S = (148, 118, 36, 255)
+
+    # Legs & mustard-yellow shoes
+    if not sleep:
+        rect(img, 26, 68 + ll, 28, 74 + ll, TIGHT)
+        rect(img, 35, 68 + lr, 37, 74 + lr, TIGHT)
+        rect(img, 25, 74 + ll, 29, 76 + ll, SHOE)
+        hline(img, 25, 29, 76 + ll, SHOE_S)
+        rect(img, 34, 74 + lr, 38, 76 + lr, SHOE)
+        hline(img, 34, 38, 76 + lr, SHOE_S)
+    else:
+        rect(img, 25, 74, 30, 77, SHOE_S)
+        rect(img, 33, 74, 38, 77, SHOE_S)
+
+    # Cream pleated skirt underneath
+    for yy in range(y + 23, min(70, y + 44)):
+        hw = 7 + min(5, (yy - (y + 23)) // 3)
+        hline(img, 31 - hw, 32 + hw, yy, cream_b)
+        hline(img, 31 - hw, 31 - hw + 2, yy, cream_l)
+        hline(img, 32 + hw - 2, 32 + hw, yy, cream_s)
+        if yy % 4 == 0:
+            px(img, 28, yy, cream_s)
+            px(img, 35, yy, cream_s)
+
+    # Iconic split BLUE cape-cloak (two front panels + flared side wings)
+    for yy in range(y + 16, min(65, y + 36)):
+        t = (yy - (y + 16)) / 20.0
+        wx = 9 + int(t * 7)
+        hline(img, 31 - wx, 32 - 6, yy, bl_s)
+        hline(img, 31 + 6, 32 + wx, yy, bl_s)
+        hline(img, 25, 30, yy, bl_b)
+        hline(img, 33, 38, yy, bl_b)
+        px(img, 25, yy, bl_l)
+        px(img, 38, yy, bl_s)
+
+    # Small black buttons & pocket slits
+    for by in (y + 20, y + 23):
+        px(img, 27, by, INK)
+        px(img, 36, by, INK)
+    vline(img, 26, y + 29, y + 32, INK_SOFT)
+    vline(img, 37, y + 29, y + 32, INK_SOFT)
+
+    # Black pointed collar bow tie
+    px(img, 31, y + 16, INK); px(img, 32, y + 16, INK)
+    px(img, 30, y + 17, INK); px(img, 33, y + 17, INK)
+    px(img, 31, y + 18, INK); px(img, 32, y + 18, INK)
+
+    # Outstretched cream sleeves & hands
+    line(img, 21, y + 20, 15, y + 24 + al, cream_l)
+    line(img, 21, y + 21, 15, y + 25 + al, cream_s)
+    ellipse(img, 14, y + 25 + al, 1.8, 1.8, SKIN_B)
+    line(img, 42, y + 20, 48, y + 24 + ar, cream_l)
+    line(img, 42, y + 21, 48, y + 25 + ar, cream_s)
+    ellipse(img, 49, y + 25 + ar, 1.8, 1.8, SKIN_B)
+
+
+def draw_atelier_hat(img, y, cream_l, cream_b, bl_l, bl_b, bl_s):
+    """Shared Qifrey's Atelier blue cone hat with white triangle panel & gold tassel."""
+    for dy in range(0, 16):
+        yy = y - 12 + dy
+        hw = 1 + int((dy / 15.0) * 6.5)
+        for x in range(31 - hw, 32 + hw + 1):
+            if dy >= 9 and abs(x - 31.5) <= (dy - 8) * 0.9:
+                px(img, x, yy, cream_l if x < 32 else cream_b)
+            else:
+                px(img, x, yy, bl_l if x < 30 else (bl_b if x < 34 else bl_s))
+    rect(img, 31, y - 14, 33, y - 12, GOLD_B)
+    px(img, 31, y - 14, GOLD_L)
+
+
 # ─────────────────────────────────────────────────────────────────────────────
-# 4. AGOTT ARKLAUM (short curly jet-black cloud hair, serious face, cream pleated dress)
+# 4. AGOTT ARKLAUM (short curly jet-black hair + Coco's Atelier uniform & hat)
 # ─────────────────────────────────────────────────────────────────────────────
 def draw_agott(fname):
     img = canvas()
     bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
     y = 26 + bob
     HR_L, HR_B, HR_S = (66, 56, 84, 255), (34, 28, 46, 255), (20, 16, 28, 255)
-    TIGHT = (32, 30, 38, 255)
+    BL_L, BL_B, BL_S = (108, 168, 196, 255), (72, 134, 164, 255), (46, 94, 120, 255)
 
-    # Legs & black buckled shoes
-    if not sleep:
-        rect(img, 26, 65 + ll, 28, 74 + ll, TIGHT)
-        rect(img, 35, 65 + lr, 37, 74 + lr, TIGHT)
-        rect(img, 25, 74 + ll, 29, 76 + ll, INK)
-        px(img, 27, 74 + ll, GOLD_B)
-        rect(img, 34, 74 + lr, 38, 76 + lr, INK)
-        px(img, 36, 74 + lr, GOLD_B)
-    else:
-        rect(img, 25, 74, 38, 77, INK)
+    # Coco's Qifrey's Atelier uniform
+    draw_atelier_outfit(img, y, ll, lr, al, ar, sleep, CREAM_L, CREAM_B, CREAM_S, BL_L, BL_B, BL_S)
 
-    # Flared cream pleated dress
-    for yy in range(y + 24, min(67, y + 40)):
-        t = (yy - (y + 24)) / 16.0
-        hw = 6 + int(t * 7)
-        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
-        hline(img, 31 - hw, 31 - hw + 2, yy, CREAM_L)
-        hline(img, 32 + hw - 2, 32 + hw, yy, CREAM_S)
-        if yy % 2 == 0:
-            px(img, 29, yy, CREAM_S)
-            px(img, 34, yy, CREAM_S)
-    # Upper bodice with cross-hatched front panel
-    rect(img, 25, y + 15, 38, y + 24, CREAM_B)
-    hline(img, 25, 38, y + 24, CREAM_S)
-    draw_pleated_cross_panel(img, 31, y + 15, y + 22)
-    # Puffed sleeves & arms
-    line(img, 25, y + 17, 19, y + 28 + al, CREAM_B)
-    line(img, 24, y + 17, 18, y + 28 + al, CREAM_L)
-    ellipse(img, 18, y + 29 + al, 1.8, 1.8, SKIN_B)
-    line(img, 38, y + 17, 44, y + 28 + ar, CREAM_B)
-    line(img, 39, y + 17, 45, y + 28 + ar, CREAM_S)
-    ellipse(img, 45, y + 29 + ar, 1.8, 1.8, SKIN_B)
+    # Short curly jet-black cloud hair peeking fluffily around her face & hat!
+    ellipse(img, 31.5, y + 6.5, 9.8, 6.2, HR_B)
+    ellipse(img, 26.5, y + 6.0, 4.0, 3.6, HR_L)
+    ellipse(img, 37.5, y + 7.2, 4.0, 3.6, HR_S)
+    for cx, cy in ((22, y + 7), (22, y + 11), (41, y + 7), (41, y + 11), (25, y + 13), (38, y + 13)):
+        ellipse(img, cx, cy, 2.3, 2.0, HR_B if cx < 35 else HR_S)
 
-    # Big round cloud of SHORT CURLY BLACK HAIR (unmistakable Agott!)
-    ellipse(img, 31.5, y + 5.5, 9.8, 7.6, HR_B)
-    ellipse(img, 26.5, y + 4.5, 4.2, 4.2, HR_L)
-    ellipse(img, 37.5, y + 6.5, 4.0, 4.2, HR_S)
-    # Curly bumps around silhouette
-    for cx, cy in ((22, y + 5), (25, y - 1), (31, y - 2), (37, y - 1), (41, y + 5), (23, y + 10), (40, y + 10)):
-        ellipse(img, cx, cy, 2.3, 2.1, HR_B if cx < 35 else HR_S)
     # Serious composed face
     ellipse(img, 31.5, y + 9.8, 5.8, 5.2, SKIN_B)
     ellipse(img, 29.8, y + 9.0, 3.0, 2.8, SKIN_L)
-    # Dark curly bangs dipping between eyes
     hline(img, 26, 37, y + 6, HR_B)
     px(img, 28, y + 7, HR_B); px(img, 31, y + 7, HR_B); px(img, 35, y + 7, HR_S)
-    # Sharp serious violet-dark eyes
     draw_small_eye(img, 27, y + 9, (98, 74, 146, 255), sleep=sleep)
     draw_small_eye(img, 34, y + 9, (98, 74, 146, 255), sleep=sleep)
     hline(img, 30, 32, y + 13, MOUTH)
 
+    # Coco's blue/white cone hat with gold tassel
+    draw_atelier_hat(img, y, CREAM_L, CREAM_B, BL_L, BL_B, BL_S)
+
     img = outline(img)
     if magic == 1:
-        sparkle(img, 51, y + 18, (139, 92, 246, 255), (222, 200, 255, 255), 3)
+        sparkle(img, 53, y + 20, (139, 92, 246, 255), (222, 200, 255, 255), 3)
     elif magic == 2:
-        sparkle(img, 52, y + 14, (139, 92, 246, 255), (222, 200, 255, 255), 4)
-        sparkle(img, 12, y + 16, (139, 92, 246, 255), (222, 200, 255, 255), 3)
+        sparkle(img, 54, y + 16, (139, 92, 246, 255), (222, 200, 255, 255), 4)
+        sparkle(img, 10, y + 18, (139, 92, 246, 255), (222, 200, 255, 255), 3)
     if sleep:
-        draw_zzz(img, 46, y - 2, (222, 200, 255, 255))
+        draw_zzz(img, 48, y - 4, (222, 200, 255, 255))
     return img
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 5. TETIA (curly dusty peach-pink high pigtails, beaming smile, clasped hands, tan boots)
+# 5. TETIA (curly dusty peach-pink high pigtails + Coco's Atelier uniform & hat)
 # ─────────────────────────────────────────────────────────────────────────────
 def draw_tetia(fname):
     img = canvas()
     bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
-    y = 24 + bob
+    y = 25 + bob
     PK_L, PK_B, PK_S = (234, 182, 168, 255), (206, 144, 132, 255), (168, 108, 98, 255)
-    TAN_L, TAN_B, TAN_S = (212, 168, 118, 255), (186, 138, 92, 255), (142, 98, 62, 255)
+    BL_L, BL_B, BL_S = (108, 168, 196, 255), (72, 134, 164, 255), (46, 94, 120, 255)
 
-    # Legs & mid-calf tan boots
-    if not sleep:
-        rect(img, 26, 62 + ll, 28, 66 + ll, (36, 32, 42, 255))
-        rect(img, 35, 62 + lr, 37, 66 + lr, (36, 32, 42, 255))
-        rect(img, 25, 66 + ll, 29, 76 + ll, TAN_B)
-        vline(img, 25, 66 + ll, 75 + ll, TAN_L)
-        hline(img, 25, 29, 76 + ll, TAN_S)
-        rect(img, 34, 66 + lr, 38, 76 + lr, TAN_B)
-        vline(img, 38, 66 + lr, 75 + lr, TAN_S)
-        hline(img, 34, 38, 76 + lr, TAN_S)
-    else:
-        rect(img, 25, 73, 38, 77, TAN_B)
+    # Coco's Qifrey's Atelier uniform
+    draw_atelier_outfit(img, y, ll, lr, al, ar, sleep, CREAM_L, CREAM_B, CREAM_S, BL_L, BL_B, BL_S)
 
-    # Cream pleated dress w/ lace ruffle hem
-    for yy in range(y + 24, min(63, y + 39)):
-        hw = 6 + (yy - (y + 24)) // 3
-        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
-        hline(img, 31 - hw, 31 - hw + 2, yy, CREAM_L)
-        hline(img, 32 + hw - 2, 32 + hw, yy, CREAM_S)
-    # Ruffle peek
-    for rx in range(24, 40, 2):
-        px(img, rx, min(63, y + 39), CREAM_L)
-    # Bodice with cross-hatched panel
-    rect(img, 25, y + 15, 38, y + 24, CREAM_B)
-    draw_pleated_cross_panel(img, 31, y + 15, y + 22)
-    # Shy cheerful hands clasped near chest!
-    line(img, 25, y + 17, 23, y + 22, CREAM_L)
-    line(img, 38, y + 17, 40, y + 22, CREAM_S)
-    ellipse(img, 28, y + 18 + al, 2.0, 2.0, SKIN_B)
-    ellipse(img, 35, y + 18 + ar, 2.0, 2.0, SKIN_B)
+    # High curly dusty peach-pink pigtails bouncing on both sides beneath the hat!
+    ellipse(img, 20, y + 7, 3.8, 3.6, PK_B)
+    ellipse(img, 19, y + 13, 3.5, 4.8, PK_S)
+    ellipse(img, 43, y + 7, 3.8, 3.6, PK_B)
+    ellipse(img, 44, y + 13, 3.5, 4.8, PK_S)
 
-    # High curly dusty peach-pink pigtails flowing behind shoulders
-    ellipse(img, 21, y + 5, 3.8, 3.8, PK_B)
-    ellipse(img, 20, y + 11, 3.6, 5.2, PK_S)
-    ellipse(img, 42, y + 5, 3.8, 3.8, PK_B)
-    ellipse(img, 43, y + 11, 3.6, 5.2, PK_S)
-    # Top hair & rounded cheerful face
-    ellipse(img, 31.5, y + 8.5, 6.2, 6.0, PK_B)
-    ellipse(img, 29.5, y + 6.5, 4.0, 3.2, PK_L)
+    # Hair framing face & beaming cheerful smile
+    ellipse(img, 31.5, y + 8.5, 6.2, 5.4, PK_B)
+    ellipse(img, 29.5, y + 6.5, 4.0, 2.8, PK_L)
     ellipse(img, 31.5, y + 10.0, 5.8, 5.2, SKIN_B)
     ellipse(img, 29.8, y + 9.2, 3.0, 2.8, SKIN_L)
-    # Wispy pink bangs
     hline(img, 26, 37, y + 6, PK_L)
     px(img, 28, y + 7, PK_B); px(img, 32, y + 7, PK_B); px(img, 35, y + 7, PK_S)
-    # Big happy sparkling eyes & beaming smile
     draw_small_eye(img, 27, y + 9, (192, 108, 106, 255), sleep=sleep, happy=(magic == 2 or fname == "idle_1"))
     draw_small_eye(img, 34, y + 9, (192, 108, 106, 255), sleep=sleep, happy=(magic == 2 or fname == "idle_1"))
     px(img, 26, y + 11, BLUSH); px(img, 37, y + 11, BLUSH)
     hline(img, 29, 34, y + 13, MOUTH)
     px(img, 31, y + 14, (224, 128, 134, 255))
 
+    # Coco's blue/white cone hat with gold tassel
+    draw_atelier_hat(img, y, CREAM_L, CREAM_B, BL_L, BL_B, BL_S)
+
     img = outline(img)
     if magic == 1:
-        sparkle(img, 51, y + 18, (244, 114, 182, 255), (255, 218, 238, 255), 3)
+        sparkle(img, 53, y + 20, (244, 114, 182, 255), (255, 218, 238, 255), 3)
     elif magic == 2:
-        sparkle(img, 52, y + 14, (244, 114, 182, 255), (255, 218, 238, 255), 4)
-        sparkle(img, 12, y + 16, (244, 114, 182, 255), (255, 218, 238, 255), 3)
+        sparkle(img, 54, y + 16, (244, 114, 182, 255), (255, 218, 238, 255), 4)
+        sparkle(img, 10, y + 18, (244, 114, 182, 255), (255, 218, 238, 255), 3)
     if sleep:
-        draw_zzz(img, 46, y - 2, (255, 218, 238, 255))
+        draw_zzz(img, 48, y - 4, (255, 218, 238, 255))
     return img
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 6. RICHEH (shortest girl, very long silky ice-blue hair, quiet face, grey cuffed boots)
+# 6. RICHEH (long silky pale ice-blue hair + Coco's Atelier uniform & hat)
 # ─────────────────────────────────────────────────────────────────────────────
 def draw_richeh(fname):
     img = canvas()
     bob, ll, lr, al, ar, magic, sleep = anim_params(fname)
     y = 30 + bob
-    BL_L, BL_B, BL_S = (212, 228, 238, 255), (168, 198, 218, 255), (122, 156, 180, 255)
-    GRY_L, GRY_B, GRY_S = (182, 174, 162, 255), (154, 146, 134, 255), (114, 106, 98, 255)
+    HR_L, HR_B, HR_S = (212, 228, 238, 255), (168, 198, 218, 255), (122, 156, 180, 255)
+    BL_L, BL_B, BL_S = (108, 168, 196, 255), (72, 134, 164, 255), (46, 94, 120, 255)
 
-    # Short wrinkled grey-taupe boots
-    if not sleep:
-        rect(img, 26, 70 + ll, 30, 76 + ll, GRY_B)
-        hline(img, 25, 30, 70 + ll, GRY_L)
-        hline(img, 26, 30, 76 + ll, GRY_S)
-        rect(img, 33, 70 + lr, 37, 76 + lr, GRY_B)
-        hline(img, 33, 38, 70 + lr, GRY_L)
-        hline(img, 33, 37, 76 + lr, GRY_S)
-    else:
-        rect(img, 25, 74, 38, 77, GRY_B)
+    # Coco's Qifrey's Atelier uniform
+    draw_atelier_outfit(img, y, ll, lr, al, ar, sleep, CREAM_L, CREAM_B, CREAM_S, BL_L, BL_B, BL_S)
 
-    # Cream long straight dress
-    for yy in range(y + 15, min(70, y + 40)):
-        hw = 6 + (yy - (y + 15)) // 6
-        hline(img, 31 - hw, 32 + hw, yy, CREAM_B)
-        hline(img, 31 - hw, 31 - hw + 1, yy, CREAM_L)
-        hline(img, 32 + hw - 1, 32 + hw, yy, CREAM_S)
-    draw_pleated_cross_panel(img, 31, y + 15, y + 22)
-
-    # Very long silky pale ICE-BLUE hair cascading down BOTH sides past her knees!
-    for yy in range(y + 4, min(62, y + 32)):
-        w_l = 8 + (yy - (y + 4)) // 12
-        hline(img, 31 - w_l, 25, yy, BL_B)
-        px(img, 31 - w_l, yy, BL_L)
-        hline(img, 38, 32 + w_l, yy, BL_B)
-        px(img, 32 + w_l, yy, BL_S)
-    # Soft hair curtain highlight over crown
-    ellipse(img, 31.5, y + 6.5, 7.2, 5.5, BL_B)
-    ellipse(img, 29.5, y + 4.5, 4.2, 2.8, BL_L)
+    # Long silky pale ice-blue hair cascading down BOTH sides of her cloak!
+    for yy in range(y + 5, min(62, y + 31)):
+        w_l = 8 + (yy - (y + 5)) // 12
+        hline(img, 31 - w_l, 25, yy, HR_B)
+        px(img, 31 - w_l, yy, HR_L)
+        hline(img, 38, 32 + w_l, yy, HR_B)
+        px(img, 32 + w_l, yy, HR_S)
+    ellipse(img, 31.5, y + 7.0, 6.8, 4.8, HR_B)
+    ellipse(img, 29.5, y + 5.5, 4.0, 2.5, HR_L)
 
     # Quiet calm round face
     ellipse(img, 31.5, y + 9.8, 5.6, 5.0, SKIN_B)
     ellipse(img, 29.8, y + 9.0, 2.8, 2.6, SKIN_L)
-    # Neat parted bangs
-    px(img, 28, y + 6, BL_B); px(img, 35, y + 6, BL_B)
+    px(img, 28, y + 6, HR_B); px(img, 35, y + 6, HR_B)
     draw_small_eye(img, 27, y + 9, (74, 134, 186, 255), sleep=sleep)
     draw_small_eye(img, 34, y + 9, (74, 134, 186, 255), sleep=sleep)
     px(img, 31, y + 13, MOUTH); px(img, 32, y + 13, MOUTH)
 
+    # Coco's blue/white cone hat with gold tassel
+    draw_atelier_hat(img, y, CREAM_L, CREAM_B, BL_L, BL_B, BL_S)
+
     img = outline(img)
     if magic == 1:
-        sparkle(img, 51, y + 18, (96, 165, 250, 255), (218, 240, 255, 255), 3)
+        sparkle(img, 53, y + 20, (96, 165, 250, 255), (218, 240, 255, 255), 3)
     elif magic == 2:
-        sparkle(img, 52, y + 14, (96, 165, 250, 255), (218, 240, 255, 255), 4)
-        sparkle(img, 12, y + 16, (96, 165, 250, 255), (218, 240, 255, 255), 3)
+        sparkle(img, 54, y + 16, (96, 165, 250, 255), (218, 240, 255, 255), 4)
+        sparkle(img, 10, y + 18, (96, 165, 250, 255), (218, 240, 255, 255), 3)
     if sleep:
-        draw_zzz(img, 46, y - 2, (218, 240, 255, 255))
+        draw_zzz(img, 48, y - 4, (218, 240, 255, 255))
     return img
 
 
